@@ -137,7 +137,6 @@
 
 - PostgreSQL
 - Supabase
-- Redis
 
 ### Test / Infrastructure
 
@@ -149,41 +148,6 @@
 - VS Code
 - Git
 - GitHub
-
----
-
-## Redis
-
-수강신청 과정에서 발생하는 다수 사용자의 동시 요청을 안정적으로 처리하기 위해 Redis를 활용했습니다.
-
-### Redis 구성
-
-- **로컬 개발 환경:** Docker Redis
-- **배포 환경:** Upstash Redis
-- **Backend:** Python + FastAPI
-- **Redis Client:** `upstash-redis`
-
-### Redis 적용 목적
-
-수강신청은 여러 사용자가 동시에 같은 강의에 요청을 보낼 수 있기 때문에 강의 정원 관리 과정에서 동시성 문제가 발생할 수 있습니다.
-
-Redis를 활용하여 수강 정원과 수강신청 요청을 처리하고, 다수 사용자가 동시에 접속하는 상황을 고려한 수강신청 처리 구조를 구현했습니다.
-
-### 배포 환경
-
-배포된 FastAPI 서버에서는 **Upstash Redis**를 사용합니다.
-
-```text
-FastAPI
-   │
-   ▼
-Upstash Redis
-   │
-   ├── 수강 정원 관리
-   └── 동시 수강신청 요청 처리
-```
-
-Redis 접속 정보는 환경변수로 관리하여 GitHub에 인증 정보가 노출되지 않도록 구성했습니다.
 
 ---
 
@@ -248,37 +212,6 @@ pip install -r requirements.txt
 
 uvicorn app.main:app --reload
 ```
-
-### Redis
-
-로컬 개발 환경에서는 Docker를 사용하여 Redis를 실행합니다.
-
-```bash
-docker run -d --name my-redis -p 6379:6379 redis
-```
-
-Redis 컨테이너가 생성된 이후에는 다음 명령어로 실행할 수 있습니다.
-
-```bash
-docker start my-redis
-```
-
-실행 여부는 다음 명령어로 확인합니다.
-
-```bash
-docker ps
-```
-
-### 환경변수
-
-Backend 실행에 필요한 환경변수는 `backend/.env` 파일에서 관리합니다.
-
-```env
-UPSTASH_REDIS_REST_URL=발급받은_URL
-UPSTASH_REDIS_REST_TOKEN=발급받은_토큰
-```
-
-> `UPSTASH_REDIS_REST_TOKEN`은 Redis 인증 정보이므로 GitHub에 업로드하지 않습니다.
 
 ---
 
