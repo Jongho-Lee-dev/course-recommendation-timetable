@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import time
+from itertools import combinations
 from collections import defaultdict, deque
 from threading import Lock
 
@@ -84,6 +85,8 @@ def _validate_recommendation(ids, reason, courses, preferences):
             continue
         if preferences.majorOnly and course.category != "전공":
             continue
+        if not preferences.majorOnly and course.category not in {"전공", "교양"}:
+            continue
         if not preferences.online and course.isOnline:
             continue
         if preferences.avoidMorning and any(
@@ -100,6 +103,24 @@ def _validate_recommendation(ids, reason, courses, preferences):
         ):
             continue
         chosen.append(course)
+    if not preferences.majorOnly:
+        balanced = []
+        for size in range(len(chosen), 0, -1):
+            options = [
+                group for group in combinations(chosen, size)
+                if sum(c.category == "전공" for c in group) == (size + 1) // 2
+                and sum(c.category == "교양" for c in group) == size // 2
+            ]
+            if options:
+                balanced = list(max(options, key=lambda group: sum(c.credit for c in group)))
+                break
+        if balanced != chosen:
+            majors = sum(c.category == "전공" for c in balanced)
+            reason = (
+                f"학점과 시간 조건을 검증하고 과목 수 기준으로 전공 {majors}개, "
+                f"교양 {len(balanced) - majors}개로 구성했습니다."
+            )
+        chosen = balanced
     return {"courseIds": [c.id for c in chosen], "reason": reason[:500]}
 
 
@@ -162,6 +183,12 @@ async def _generate(body: RecommendationRequest):
             "Do not exceed the credit target.",
             "Do not schedule overlapping in-person courses.",
             "Follow all preference flags.",
+            "Use at most six courses and aim to fill the credit target without exceeding it.",
+            "If majorOnly is false, use only major (전공) and general-education (교양) courses. "
+            "Balance by COURSE COUNT, not credits: major count = ceil(total count / 2), "
+            "general-education count = floor(total count / 2). "
+            "Examples: 6 courses = 3 major + 3 general; 5 = 3 + 2; 4 = 2 + 2. "
+            "If conditions cannot support that many courses, return fewer while preserving this ratio.",
             "Explain briefly in Korean.",
         ],
         "preferences": prefs.model_dump(),
