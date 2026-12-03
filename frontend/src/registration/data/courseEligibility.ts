@@ -13,6 +13,8 @@ export function isExcludedFromCourse(
 ): boolean {
   if (!user) return false;
 
-  return user.departmentId !== undefined &&
-    (course.excludedDepartmentIds ?? []).includes(user.departmentId);
+  return (
+    user.departmentId !== undefined &&
+    (course.excludedDepartmentIds ?? []).includes(user.departmentId)
+  );
 }

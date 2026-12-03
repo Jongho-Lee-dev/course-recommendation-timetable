@@ -1,9 +1,5 @@
-
 import { toJpeg } from "html-to-image";
 
-/**
- * 지정한 DOM 요소를 JPG 이미지로 변환해 다운로드합니다
- */
 export async function downloadElementAsJpg(
   element: HTMLElement,
   fileName: string,
@@ -12,13 +8,9 @@ export async function downloadElementAsJpg(
 
   const bounds = element.getBoundingClientRect();
 
-  const width = Math.ceil(
-    Math.max(bounds.width, element.scrollWidth),
-  );
+  const width = Math.ceil(Math.max(bounds.width, element.scrollWidth));
 
-  const height = Math.ceil(
-    Math.max(bounds.height, element.scrollHeight),
-  );
+  const height = Math.ceil(Math.max(bounds.height, element.scrollHeight));
 
   if (!width || !height) {
     throw new Error("캡처할 시간표 영역이 비어 있습니다.");
@@ -33,12 +25,8 @@ export async function downloadElementAsJpg(
       width,
       height,
 
-      // 시간표 상단의 버튼은 이미지에서 제외합니다.
       filter: (node) => {
-        return !(
-          node instanceof HTMLElement &&
-          node.tagName === "BUTTON"
-        );
+        return !(node instanceof HTMLElement && node.tagName === "BUTTON");
       },
     });
 

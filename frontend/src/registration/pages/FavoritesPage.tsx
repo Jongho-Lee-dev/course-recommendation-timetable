@@ -49,8 +49,7 @@ export default function FavoritesPage() {
       count++;
     }
 
-    if (count)
-      setSelected(working);
+    if (count) setSelected(working);
     else
       toast.info(
         "추가할 수 있는 강의가 없습니다. 충돌 또는 학점 제한을 확인하세요.",

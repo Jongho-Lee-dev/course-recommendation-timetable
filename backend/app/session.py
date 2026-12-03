@@ -2,6 +2,7 @@ import base64, hashlib, hmac, json, os, time
 from typing import Annotated
 from fastapi import Header, HTTPException
 
+
 def secret():
     s = os.getenv("SESSION_SECRET", "")
     if len(s) < 32 or s.startswith("CHANGE-"):
@@ -33,5 +34,3 @@ def claims(authorization: Annotated[str | None, Header()] = None):
         return c
     except (AttributeError, ValueError, KeyError, TypeError):
         raise HTTPException(401, "로그인이 필요하거나 세션이 만료되었습니다.")
-
-

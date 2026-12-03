@@ -35,19 +35,30 @@ export default function AdminDepartments({
   const [excelHandle, setExcelHandle] = useState<FileSystemFileHandle | null>(
     null,
   );
-  const [excelDepartments, setExcelDepartments] = useState<Department[] | null>(null);
+  const [excelDepartments, setExcelDepartments] = useState<Department[] | null>(
+    null,
+  );
   const [pendingSync, setPendingSync] = useState<Department | null>(null);
   const disabled = busy || pendingSync !== null;
   const visibleDepartments = excelDepartments ?? departments;
   const syncDepartment = async (item: Department) => {
     await api<{ savedCount: number }>("/admin/departments-import", {
-      method: "POST", body: JSON.stringify({ items: [item] }),
+      method: "POST",
+      body: JSON.stringify({ items: [item] }),
     });
     setPendingSync(null);
-    onChange([...departments.filter((d) => d.id !== item.id), item].sort((a, b) => a.id - b.id));
+    onChange(
+      [...departments.filter((d) => d.id !== item.id), item].sort(
+        (a, b) => a.id - b.id,
+      ),
+    );
     const refreshed = await catalog.refetch();
-    if (refreshed.data && !refreshed.isError) onChange(refreshed.data.departments);
-    else setError("DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.");
+    if (refreshed.data && !refreshed.isError)
+      onChange(refreshed.data.departments);
+    else
+      setError(
+        "DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.",
+      );
     setDraft(null);
     setMode("edit");
     setMessage("선택한 엑셀 파일과 DB에 학과 정보를 저장했습니다.");
@@ -78,11 +89,19 @@ export default function AdminDepartments({
       const items = await readDepartmentExcelHandle(handle);
       setExcelHandle(handle);
       setExcelDepartments(items);
-      if (draft && (sameFile || (mode === "edit" && items.some((d) => d.id === draft.id)))) {
+      if (
+        draft &&
+        (sameFile || (mode === "edit" && items.some((d) => d.id === draft.id)))
+      ) {
         setDraft(draft);
       } else if (mode === "add")
         setDraft({
-          id: Math.max(0, ...items.map((d) => d.id), ...departments.map((d) => d.id)) + 1,
+          id:
+            Math.max(
+              0,
+              ...items.map((d) => d.id),
+              ...departments.map((d) => d.id),
+            ) + 1,
           majorName: "",
           collegeName: "",
           facultyName: "",
@@ -95,8 +114,7 @@ export default function AdminDepartments({
       setBusy(false);
     }
   };
-  const fail = (e: unknown) =>
-    setError(departmentExcelErrorMessage(e));
+  const fail = (e: unknown) => setError(departmentExcelErrorMessage(e));
   const changeMode = (next: typeof mode) => {
     setMode(next);
     setError("");
@@ -106,7 +124,12 @@ export default function AdminDepartments({
     setFile(null);
     if (next === "add")
       setDraft({
-        id: Math.max(0, ...visibleDepartments.map((d) => d.id), ...departments.map((d) => d.id)) + 1,
+        id:
+          Math.max(
+            0,
+            ...visibleDepartments.map((d) => d.id),
+            ...departments.map((d) => d.id),
+          ) + 1,
         majorName: "",
         collegeName: "",
         facultyName: "",
@@ -132,7 +155,9 @@ export default function AdminDepartments({
               "위의 ‘저장할 엑셀 선택’ 버튼으로 파일을 먼저 선택하세요.",
             );
           if (mode === "add" && departments.some((d) => d.id === draft.id))
-            throw new Error("DB에 같은 학과코드가 있습니다. 다른 코드를 입력하거나 학과 수정에서 변경하세요.");
+            throw new Error(
+              "DB에 같은 학과코드가 있습니다. 다른 코드를 입력하거나 학과 수정에서 변경하세요.",
+            );
           const updated = await saveDepartmentExcel(
             excelHandle,
             draft,
@@ -144,7 +169,10 @@ export default function AdminDepartments({
           try {
             await syncDepartment(saved);
           } catch (e) {
-            throw new Error(`엑셀은 저장됐지만 DB 저장에 실패했습니다. 아래 ‘DB 저장 다시 시도’를 누르거나 엑셀 시트 적용으로 동기화하세요. ${departmentExcelErrorMessage(e)}`, { cause: e });
+            throw new Error(
+              `엑셀은 저장됐지만 DB 저장에 실패했습니다. 아래 ‘DB 저장 다시 시도’를 누르거나 엑셀 시트 적용으로 동기화하세요. ${departmentExcelErrorMessage(e)}`,
+              { cause: e },
+            );
           }
         } catch (e) {
           fail(e);
@@ -296,28 +324,35 @@ export default function AdminDepartments({
       )}
       {pendingSync && (
         <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          className="my-3 rounded-md bg-[#7658e9] px-4 py-2 text-white disabled:opacity-50"
-          onClick={async () => {
-            setBusy(true);
-            setError("");
-            try { await syncDepartment(pendingSync); }
-            catch (e) { fail(e); }
-            finally { setBusy(false); }
-          }}
-        >
-          {busy ? "저장 중…" : "DB 저장 다시 시도"}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          className="my-3 rounded-md border border-[#dddfe6] px-4 py-2"
-          onClick={() => { setPendingSync(null); changeMode("import"); }}
-        >
-          엑셀 시트 적용으로 이동
-        </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="my-3 rounded-md bg-[#7658e9] px-4 py-2 text-white disabled:opacity-50"
+            onClick={async () => {
+              setBusy(true);
+              setError("");
+              try {
+                await syncDepartment(pendingSync);
+              } catch (e) {
+                fail(e);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "저장 중…" : "DB 저장 다시 시도"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="my-3 rounded-md border border-[#dddfe6] px-4 py-2"
+            onClick={() => {
+              setPendingSync(null);
+              changeMode("import");
+            }}
+          >
+            엑셀 시트 적용으로 이동
+          </button>
         </div>
       )}
       {message && (
@@ -327,7 +362,8 @@ export default function AdminDepartments({
       )}
       {mode !== "import" && (
         <p className="mb-4 text-[#858796]">
-          학과를 저장하면 선택한 엑셀과 DB에 함께 반영됩니다. 파일 선택만으로 DB 목록은 변경되지 않습니다.
+          학과를 저장하면 선택한 엑셀과 DB에 함께 반영됩니다. 파일 선택만으로 DB
+          목록은 변경되지 않습니다.
         </p>
       )}
       {mode === "add" && departmentForm}
@@ -335,8 +371,8 @@ export default function AdminDepartments({
       {mode === "import" && (
         <div>
           <p className="mb-3">
-            엑셀 파일을 선택하고 시트를 적용하면 학과가 DB에 등록됩니다.
-            같은 학과코드는 수정하고, 시트에 없는 기존 학과는 유지합니다.
+            엑셀 파일을 선택하고 시트를 적용하면 학과가 DB에 등록됩니다. 같은
+            학과코드는 수정하고, 시트에 없는 기존 학과는 유지합니다.
           </p>
           <input
             aria-label="학과 엑셀 선택"
@@ -399,17 +435,27 @@ export default function AdminDepartments({
                 setBusy(true);
                 setError("");
                 try {
-                  const result = await api<{ savedCount: number }>("/admin/departments-import", {
-                    method: "POST", body: JSON.stringify({ items: preview }),
-                  });
+                  const result = await api<{ savedCount: number }>(
+                    "/admin/departments-import",
+                    {
+                      method: "POST",
+                      body: JSON.stringify({ items: preview }),
+                    },
+                  );
                   setExcelHandle(null);
                   setExcelDepartments(null);
                   setPreview([]);
                   setFile(null);
-                  setMessage(`${result.savedCount}개 학과를 DB에 저장했습니다.`);
+                  setMessage(
+                    `${result.savedCount}개 학과를 DB에 저장했습니다.`,
+                  );
                   const refreshed = await catalog.refetch();
-                  if (refreshed.data && !refreshed.isError) onChange(refreshed.data.departments);
-                  else setError("DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.");
+                  if (refreshed.data && !refreshed.isError)
+                    onChange(refreshed.data.departments);
+                  else
+                    setError(
+                      "DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.",
+                    );
                 } catch (e) {
                   fail(e);
                 } finally {

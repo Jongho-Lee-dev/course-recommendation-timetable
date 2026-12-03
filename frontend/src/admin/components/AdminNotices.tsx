@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, Pin, Plus, Search } from "lucide-react";
-import type { Notice } from "../../shared/data/notices";
+import type { Notice } from "../../shared/types/notice";
 import { api } from "../../shared/api";
 
 type NoticeResponse = {

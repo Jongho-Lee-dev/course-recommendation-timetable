@@ -5,7 +5,6 @@ import {
   useRegistrationStore,
 } from "../store/registrationStore";
 
-// 관리자가 기간을 바꾸면 이 간격 안에 학생 화면에 반영됩니다.
 const REFRESH_MS = 30_000;
 
 export function useRegistrationStatus() {
@@ -36,7 +35,6 @@ export function useRegistrationStatus() {
     loaded,
     error,
     ...summary,
-    // 아직 기간을 불러오지 못했으면 신청 가능 여부를 정하지 않습니다.
     canEnroll: loaded && summary.status === "open",
     closedMessage: loaded
       ? registrationClosedMessage(summary.status, preview)

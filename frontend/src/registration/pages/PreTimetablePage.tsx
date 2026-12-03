@@ -7,10 +7,7 @@ export default function PreTimetablePage() {
   const preSelected = useCourseStore((s) => s.preSelected);
   const removePreSelected = useCourseStore((s) => s.removePreSelected);
 
-  const credits = preSelected.reduce(
-    (sum, course) => sum + course.credit,
-    0
-  );
+  const credits = preSelected.reduce((sum, course) => sum + course.credit, 0);
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-4 py-6 font-['Pretendard',sans-serif] text-[#20212b] min-[1101px]:px-7">
@@ -75,7 +72,7 @@ export default function PreTimetablePage() {
                       : course.schedules
                           .map(
                             (s) =>
-                              `${s.dayOfWeek} ${s.startPeriod}~${s.endPeriod}교시`
+                              `${s.dayOfWeek} ${s.startPeriod}~${s.endPeriod}교시`,
                           )
                           .join(" / ")}
                   </p>

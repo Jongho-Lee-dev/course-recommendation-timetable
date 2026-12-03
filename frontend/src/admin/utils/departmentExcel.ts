@@ -99,7 +99,6 @@ async function readHandleBook(handle: FileSystemFileHandle) {
     return await readBook(await handle.getFile());
   } catch (error) {
     if (!isStaleFileError(error)) throw error;
-    // Retry only the read, with a fresh snapshot. Never replay a failed write.
     return readBook(await handle.getFile());
   }
 }

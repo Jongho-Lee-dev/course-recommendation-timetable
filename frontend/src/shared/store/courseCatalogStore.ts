@@ -15,7 +15,14 @@ export const useCourseCatalogStore = create<CourseCatalogStore>((set) => ({
   syllabi: {},
   setCourses: (courses) =>
     set((state) => ({
-      courses: courses.map(course => ({ ...course, remainingSeats: Math.max(0, course.capacity - (course.enrolledCount ?? 0)), isFull: (course.enrolledCount ?? 0) >= course.capacity })),
+      courses: courses.map((course) => ({
+        ...course,
+        remainingSeats: Math.max(
+          0,
+          course.capacity - (course.enrolledCount ?? 0),
+        ),
+        isFull: (course.enrolledCount ?? 0) >= course.capacity,
+      })),
       loaded: true,
       syllabi: Object.fromEntries(
         Object.entries(state.syllabi).filter(([id]) =>

@@ -3,7 +3,13 @@ import AdminNotices from "../components/AdminNotices";
 import AdminCourses from "../components/AdminCourses";
 import RegistrationSettings from "../components/RegistrationSettings";
 import { useState } from "react";
-import { Bell, BookOpen, Building2, Settings2, ShieldCheck } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  Building2,
+  Settings2,
+  ShieldCheck,
+} from "lucide-react";
 import { useCatalog } from "../../shared/hooks/useCatalog";
 import { useCourseCatalogStore } from "../../shared/store/courseCatalogStore";
 import type { Department } from "../../shared/types/database";
@@ -88,7 +94,10 @@ export default function AdminPage() {
 
           <div className="min-w-0 overflow-hidden rounded-xl border border-[#e3e4e9] bg-white p-4 shadow-[0_3px_14px_rgba(26,28,44,0.035)] min-[701px]:p-5">
             <div hidden={selectCategory !== "학과"}>
-              <AdminDepartments departments={departmentList} onChange={setDepartmentList} />
+              <AdminDepartments
+                departments={departmentList}
+                onChange={setDepartmentList}
+              />
             </div>
 
             {selectCategory === "과목" && (

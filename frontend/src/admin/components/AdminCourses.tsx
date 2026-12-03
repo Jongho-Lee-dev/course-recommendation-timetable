@@ -528,7 +528,10 @@ export default function AdminCourses({
   }
 
   const { categories } = useCatalog().data!;
-  const filters = useMemo(() => createCourseFilters(courses, categories), [courses, categories]);
+  const filters = useMemo(
+    () => createCourseFilters(courses, categories),
+    [courses, categories],
+  );
   const filtered = sortCourses(
     filterCourses(courses, filters, keyword, professorKeyword, selectedFilters),
     sort,
@@ -686,7 +689,9 @@ export default function AdminCourses({
                     const attachment = await saveSyllabus(created.id, syllabus);
                     onChange(
                       updated.map((item) =>
-                        item.id === created.id ? { ...item, ...attachment } : item,
+                        item.id === created.id
+                          ? { ...item, ...attachment }
+                          : item,
                       ),
                     );
                   } catch (error) {
@@ -809,7 +814,12 @@ export default function AdminCourses({
                     }
                     setSavingExcel(true);
                     try {
-                      await updateCourseExcel(excelHandle, course, saved, departments);
+                      await updateCourseExcel(
+                        excelHandle,
+                        course,
+                        saved,
+                        departments,
+                      );
                       try {
                         const updated = await saveCourse(saved, course.id);
                         onChange(updated);
@@ -858,8 +868,8 @@ export default function AdminCourses({
         </>
       )}
       <p className="mt-3 text-[10px] text-[#858796]">
-        추가·수정한 과목은 선택한 엑셀 파일과 DB에 저장됩니다.
-        강의계획서는 서버에 저장되며 수강생도 강좌 상세에서 볼 수 있습니다.
+        추가·수정한 과목은 선택한 엑셀 파일과 DB에 저장됩니다. 강의계획서는
+        서버에 저장되며 수강생도 강좌 상세에서 볼 수 있습니다.
       </p>
     </div>
   );

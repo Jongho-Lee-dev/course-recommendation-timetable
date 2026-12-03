@@ -1,4 +1,5 @@
 """Gemini chat endpoint for the signed-in academic assistant; no DB access."""
+
 import logging
 import os
 import re
@@ -44,15 +45,34 @@ def _rate_limit(request: Request):
         while recent and now - recent[0] > 60:
             recent.popleft()
         if len(recent) >= 12:
-            raise HTTPException(429, "질문이 잠시 몰리고 있어요. 잠시 후 다시 보내주세요.")
+            raise HTTPException(
+                429, "질문이 잠시 몰리고 있어요. 잠시 후 다시 보내주세요."
+            )
         recent.append(now)
 
 
 def _needs_catalog(question: str) -> bool:
-    return any(term in question for term in (
-        "전공", "과목", "강의", "수업", "개설", "교수", "학과", "시간표",
-        "교양", "시간대", "시간", "요일", "교시", "정원", "추천", "수강",
-    ))
+    return any(
+        term in question
+        for term in (
+            "전공",
+            "과목",
+            "강의",
+            "수업",
+            "개설",
+            "교수",
+            "학과",
+            "시간표",
+            "교양",
+            "시간대",
+            "시간",
+            "요일",
+            "교시",
+            "정원",
+            "추천",
+            "수강",
+        )
+    )
 
 
 def _is_liberal_arts(course: dict) -> bool:
@@ -67,22 +87,50 @@ def _is_liberal_arts(course: dict) -> bool:
 
 
 def _select_courses(courses, question: str, major: str | None):
-    stopwords = {"알려줘", "뭐있어", "뭐가", "추천해", "추천하는", "시간대",
-                 "수업시간", "전공과목", "강의시간", "과목시간"}
-    terms = [term for term in re.findall(r"[가-힣A-Za-z0-9]{2,}", question)
-             if term not in stopwords]
+    stopwords = {
+        "알려줘",
+        "뭐있어",
+        "뭐가",
+        "추천해",
+        "추천하는",
+        "시간대",
+        "수업시간",
+        "전공과목",
+        "강의시간",
+        "과목시간",
+    }
+    terms = [
+        term
+        for term in re.findall(r"[가-힣A-Za-z0-9]{2,}", question)
+        if term not in stopwords
+    ]
     ranked = []
     for course in courses:
         classification = " ".join(course.get("classificationPath") or [])
         major_match = bool(major and course.get("majorName") == major)
         is_major = course.get("category") == "전공" or "전공" in classification
-        searchable = " ".join(str(course.get(field) or "") for field in (
-            "title", "courseCode", "category", "courseType", "majorName",
-            "facultyName", "collegeName", "professorName",
-        )) + " " + classification
+        searchable = (
+            " ".join(
+                str(course.get(field) or "")
+                for field in (
+                    "title",
+                    "courseCode",
+                    "category",
+                    "courseType",
+                    "majorName",
+                    "facultyName",
+                    "collegeName",
+                    "professorName",
+                )
+            )
+            + " "
+            + classification
+        )
         title = str(course.get("title", ""))
         score = (5 if major_match else 0) + (2 if is_major else 0)
-        score += sum(3 if term in title else 1 if term in searchable else 0 for term in terms)
+        score += sum(
+            3 if term in title else 1 if term in searchable else 0 for term in terms
+        )
         ranked.append((score, major_match, is_major, course))
 
     specific_match = bool(terms) and any(score >= 3 for score, *_ in ranked)
@@ -90,7 +138,6 @@ def _select_courses(courses, question: str, major: str | None):
         phrase in question for phrase in ("교양 제외", "교양 말고", "교양 빼고")
     )
     if liberal_arts_query:
-        # 교양 요청은 학생 전공 소속으로 제한하지 않고 교양 분류 전체에서 찾습니다.
         ranked = [item for item in ranked if _is_liberal_arts(item[3])]
     elif specific_match:
         ranked = [item for item in ranked if item[0] >= 3]
@@ -100,24 +147,32 @@ def _select_courses(courses, question: str, major: str | None):
     elif any(term in question for term in ("전공", "시간표", "추천")):
         ranked = [item for item in ranked if item[2]]
 
-    ranked.sort(key=lambda item: (-item[0], item[3].get("title", ""), item[3].get("id", 0)))
-    return [{
-        "id": course.get("id"),
-        "courseCode": course.get("courseCode"),
-        "title": course.get("title"),
-        "category": course.get("category"),
-        "credit": course.get("credit"),
-        "majorName": course.get("majorName"),
-        "professorName": course.get("professorName"),
-        "isOnline": course.get("isOnline"),
-        "remainingSeats": course.get("remainingSeats"),
-        "schedules": [{
-            "dayOfWeek": schedule.get("dayOfWeek"),
-            "startPeriod": schedule.get("startPeriod"),
-            "endPeriod": schedule.get("endPeriod"),
-            "classroom": schedule.get("classroom"),
-        } for schedule in course.get("schedules", [])],
-    } for _, _, _, course in ranked[:30]]
+    ranked.sort(
+        key=lambda item: (-item[0], item[3].get("title", ""), item[3].get("id", 0))
+    )
+    return [
+        {
+            "id": course.get("id"),
+            "courseCode": course.get("courseCode"),
+            "title": course.get("title"),
+            "category": course.get("category"),
+            "credit": course.get("credit"),
+            "majorName": course.get("majorName"),
+            "professorName": course.get("professorName"),
+            "isOnline": course.get("isOnline"),
+            "remainingSeats": course.get("remainingSeats"),
+            "schedules": [
+                {
+                    "dayOfWeek": schedule.get("dayOfWeek"),
+                    "startPeriod": schedule.get("startPeriod"),
+                    "endPeriod": schedule.get("endPeriod"),
+                    "classroom": schedule.get("classroom"),
+                }
+                for schedule in course.get("schedules", [])
+            ],
+        }
+        for _, _, _, course in ranked[:30]
+    ]
 
 
 async def _ask_gemini(body: ChatRequest, catalog_status: str, catalog: list[dict]):
@@ -142,16 +197,17 @@ async def _ask_gemini(body: ChatRequest, catalog_status: str, catalog: list[dict
         context.append(f"현재 입력된 학기 최대 신청 학점: {student.maxCredits}")
 
     system_prompt = (
-            "당신은 한국 대학생을 돕는 친절한 한국어 학업 도우미입니다. "
-            "수강 계획, 학점 관리, 시간표 구성, 사이트 사용법을 간결하고 실용적으로 안내하세요. "
-            "아래 학생 정보는 사용자가 이 사이트에 입력한 참고 정보일 뿐이며, 모르는 사실을 추측해 단정하지 마세요. "
-            "특정 과목의 개설 여부, 담당 교수, 정원, 요일과 교시는 제공된 DB 조회 결과만 사용하세요. "
-            "전공 과목을 물으면 학생 전공에 맞는 과목명, 학수번호, 학점, 요일·교시를 정리하세요. "
-            "교양 과목을 물으면 학생 전공에 한정하지 말고 DB 조회 결과에서 교양으로 분류된 강좌를 안내하세요. "
-            "시간표를 추천할 때는 DB에 있는 강좌와 실제 요일·교시만 사용하고 시간이 겹치는 수업은 함께 추천하지 마세요. "
-            "온라인 강좌에는 고정 시간표가 없다고 알려주세요. DB 결과에 없는 과목이나 시간은 지어내지 마세요. "
-            "개인별 공식 졸업요건은 단정하지 말고 학교 공식 학사 안내를 함께 확인하도록 안내하세요. "
-            "학생의 비밀번호, API 키, 인증정보를 요청하지 마세요. 학생 정보: " + "; ".join(context)
+        "당신은 한국 대학생을 돕는 친절한 한국어 학업 도우미입니다. "
+        "수강 계획, 학점 관리, 시간표 구성, 사이트 사용법을 간결하고 실용적으로 안내하세요. "
+        "아래 학생 정보는 사용자가 이 사이트에 입력한 참고 정보일 뿐이며, 모르는 사실을 추측해 단정하지 마세요. "
+        "특정 과목의 개설 여부, 담당 교수, 정원, 요일과 교시는 제공된 DB 조회 결과만 사용하세요. "
+        "전공 과목을 물으면 학생 전공에 맞는 과목명, 학수번호, 학점, 요일·교시를 정리하세요. "
+        "교양 과목을 물으면 학생 전공에 한정하지 말고 DB 조회 결과에서 교양으로 분류된 강좌를 안내하세요. "
+        "시간표를 추천할 때는 DB에 있는 강좌와 실제 요일·교시만 사용하고 시간이 겹치는 수업은 함께 추천하지 마세요. "
+        "온라인 강좌에는 고정 시간표가 없다고 알려주세요. DB 결과에 없는 과목이나 시간은 지어내지 마세요. "
+        "개인별 공식 졸업요건은 단정하지 말고 학교 공식 학사 안내를 함께 확인하도록 안내하세요. "
+        "학생의 비밀번호, API 키, 인증정보를 요청하지 마세요. 학생 정보: "
+        + "; ".join(context)
     )
     if catalog_status == "available":
         system_prompt += "\nDB에서 조회한 질문 관련 강좌 목록(JSON): " + str(catalog)
@@ -162,19 +218,29 @@ async def _ask_gemini(body: ChatRequest, catalog_status: str, catalog: list[dict
 
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
-        "contents": [{
-            "role": "model" if turn.role == "assistant" else "user",
-            "parts": [{"text": turn.text}],
-        } for turn in body.messages],
-        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 2048,
-                             "thinkingConfig": {"thinkingBudget": 0}},
+        "contents": [
+            {
+                "role": "model" if turn.role == "assistant" else "user",
+                "parts": [{"text": turn.text}],
+            }
+            for turn in body.messages
+        ],
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 2048,
+            "thinkingConfig": {"thinkingBudget": 0},
+        },
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     try:
         async with httpx.AsyncClient(timeout=45) as client:
-            response = await client.post(url, headers={"x-goog-api-key": key}, json=payload)
+            response = await client.post(
+                url, headers={"x-goog-api-key": key}, json=payload
+            )
     except httpx.TimeoutException:
-        raise HTTPException(504, "AI 답변이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.") from None
+        raise HTTPException(
+            504, "AI 답변이 늦어지고 있어요. 잠시 후 다시 시도해 주세요."
+        ) from None
     except httpx.RequestError as error:
         logger.warning("Gemini chat request failed (%s)", type(error).__name__)
         raise HTTPException(502, "AI 서비스에 연결하지 못했어요.") from None
@@ -183,8 +249,12 @@ async def _ask_gemini(body: ChatRequest, catalog_status: str, catalog: list[dict
         if response.status_code in (401, 403):
             raise HTTPException(502, "Gemini API 키 또는 사용 권한을 확인해 주세요.")
         if response.status_code == 429:
-            raise HTTPException(503, "Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.")
-        raise HTTPException(502, "AI 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
+            raise HTTPException(
+                503, "Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요."
+            )
+        raise HTTPException(
+            502, "AI 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요."
+        )
     try:
         data = response.json()
         parts = data["candidates"][0]["content"]["parts"]
@@ -193,7 +263,9 @@ async def _ask_gemini(body: ChatRequest, catalog_status: str, catalog: list[dict
             raise ValueError("empty response")
     except (ValueError, KeyError, TypeError, IndexError):
         logger.warning("Gemini chat returned an empty or invalid response")
-        raise HTTPException(502, "AI 답변 형식을 확인하지 못했어요. 다시 시도해 주세요.") from None
+        raise HTTPException(
+            502, "AI 답변 형식을 확인하지 못했어요. 다시 시도해 주세요."
+        ) from None
     return reply
 
 
@@ -203,13 +275,15 @@ def install_chat(app: FastAPI):
         if session.get("role") != "student":
             raise HTTPException(403, "학생 로그인이 필요합니다.")
         _rate_limit(request)
-        latest_question = next((turn.text for turn in reversed(body.messages)
-                                if turn.role == "user"), "")
+        latest_question = next(
+            (turn.text for turn in reversed(body.messages) if turn.role == "user"), ""
+        )
         catalog_status = "not_requested"
         catalog = []
         if _needs_catalog(latest_question):
             try:
                 from app.main import get_courses
+
                 courses = await run_in_threadpool(get_courses)
                 catalog = _select_courses(courses, latest_question, body.student.major)
                 catalog_status = "available"

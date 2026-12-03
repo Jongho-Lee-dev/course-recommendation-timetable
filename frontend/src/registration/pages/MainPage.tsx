@@ -48,7 +48,10 @@ export default function MainPage() {
   const plannerMessage =
     "시간표 필터에서 목표 학점, 전공 여부, 온라인 강의와 오전 수업 조건을 선택해 후보를 만들 수 있습니다.";
 
-  const courseFilters = useMemo(() => createCourseFilters(courses, categories), [courses, categories]);
+  const courseFilters = useMemo(
+    () => createCourseFilters(courses, categories),
+    [courses, categories],
+  );
 
   const totalCredits = selected.reduce((sum, item) => sum + item.credit, 0);
 
@@ -98,7 +101,6 @@ export default function MainPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1500px] min-w-0 bg-[#f5f6f9] px-4 py-6 font-['Pretendard',sans-serif] text-[#20212b] min-[1101px]:px-7">
-      {/* 상단 신청 현황 */}
       <section className="flex flex-col gap-3 min-[701px]:flex-row min-[701px]:items-center min-[701px]:justify-between">
         <div className="mt-3 mb-3 ml-auto grid w-full grid-cols-3 gap-2 min-[701px]:w-auto">
           <div className="min-w-0 rounded-lg border border-[#e4e5eb] bg-white px-3 py-2.5">
@@ -140,7 +142,6 @@ export default function MainPage() {
         </div>
       </section>
 
-      {/* 강의 검색 + 시간표 */}
       <div className="grid min-w-0 items-start gap-4 min-[1101px]:grid-cols-[minmax(0,1.35fr)_minmax(440px,1fr)]">
         <section className="min-w-0 overflow-hidden rounded-xl border border-[#e3e4e9] bg-white shadow-[0_3px_14px_rgba(26,28,44,0.035)]">
           <CourseSearch
@@ -187,7 +188,9 @@ export default function MainPage() {
                   toast.success("시간표를 JPG 파일로 다운로드했습니다.");
                 } catch (error) {
                   console.error("시간표 이미지 다운로드 실패:", error);
-                  toast.error("시간표 다운로드에 실패했습니다. 다시 시도해 주세요.");
+                  toast.error(
+                    "시간표 다운로드에 실패했습니다. 다시 시도해 주세요.",
+                  );
                 }
               }}
               className="flex items-center justify-center gap-2 rounded-lg border border-[#dedfe8] bg-white px-3 py-2 text-[10px] font-bold text-[#6652d7] shadow-[0_2px_8px_rgba(26,28,44,0.03)] transition hover:border-[#cfc6ff] hover:bg-[#f8f6ff] disabled:cursor-not-allowed disabled:opacity-40"
@@ -199,7 +202,6 @@ export default function MainPage() {
         </div>
       </div>
 
-      {/* 신청 강좌 + 시간표 필터 */}
       <section className="mt-4 grid gap-4 min-[1101px]:grid-cols-[minmax(0,1.35fr)_minmax(440px,1fr)]">
         <CourseRegistrationList
           selected={selected}

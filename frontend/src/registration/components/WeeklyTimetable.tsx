@@ -8,20 +8,18 @@ const days = ["월", "화", "수", "목", "금"];
 
 const periods = Array.from({ length: 10 }, (_, i) => i + 1);
 
-// 강좌마다 다른 색을 씁니다. 같은 강좌는 요일이 달라도 같은 색입니다.
 const palette = [
-  { bg: "#eee9ff", border: "#7658e9", text: "#7658e9" }, // 보라
-  { bg: "#e3f0ff", border: "#3b82c4", text: "#2f6fa8" }, // 파랑
-  { bg: "#e2f4ea", border: "#2f9e6a", text: "#23805a" }, // 초록
-  { bg: "#fff0db", border: "#e08a1e", text: "#b0670c" }, // 주황
-  { bg: "#ffe6ea", border: "#d9506a", text: "#b83a52" }, // 분홍
-  { bg: "#dff4f4", border: "#2a9d9d", text: "#1f7f7f" }, // 청록
-  { bg: "#f1f5d8", border: "#8fa424", text: "#667812" }, // 연두
-  { bg: "#f3e6fb", border: "#a052c9", text: "#8640ad" }, // 자주
+  { bg: "#eee9ff", border: "#7658e9", text: "#7658e9" },
+  { bg: "#e3f0ff", border: "#3b82c4", text: "#2f6fa8" },
+  { bg: "#e2f4ea", border: "#2f9e6a", text: "#23805a" },
+  { bg: "#fff0db", border: "#e08a1e", text: "#b0670c" },
+  { bg: "#ffe6ea", border: "#d9506a", text: "#b83a52" },
+  { bg: "#dff4f4", border: "#2a9d9d", text: "#1f7f7f" },
+  { bg: "#f1f5d8", border: "#8fa424", text: "#667812" },
+  { bg: "#f3e6fb", border: "#a052c9", text: "#8640ad" },
 ];
 
 export default function WeeklyTimetable({ selected }: WeeklyTimetableProps) {
-  // 담은 순서대로 색을 정해서, 8과목까지는 모두 다른 색이 됩니다.
   const colorOf = new Map(
     selected.map((course, index) => [
       course.id,
@@ -147,7 +145,8 @@ export default function WeeklyTimetable({ selected }: WeeklyTimetableProps) {
                   <span
                     className="rounded-md px-2 py-1 text-[8px] font-medium"
                     style={{
-                      backgroundColor: (colorOf.get(course.id) ?? palette[0]).bg,
+                      backgroundColor: (colorOf.get(course.id) ?? palette[0])
+                        .bg,
                       color: (colorOf.get(course.id) ?? palette[0]).text,
                     }}
                   >

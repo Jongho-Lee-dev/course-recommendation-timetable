@@ -1,4 +1,5 @@
 """강의·학과·공지·학생 인증 및 수강신청 API."""
+
 import logging
 import os
 import time
@@ -21,7 +22,10 @@ from app.student_db import student_query
 from app.syllabi import install_syllabi
 from app.enrollments import install_enrollments
 from app.enrollment_db import enrollment_query
-from app.registration_period import install_registration_period, ensure_registration_open
+from app.registration_period import (
+    install_registration_period,
+    ensure_registration_open,
+)
 from app.recommendations import install_recommendations
 from app.chat import install_chat
 from starlette.concurrency import run_in_threadpool
@@ -38,10 +42,13 @@ def cors_origins():
         "https://course-recommendation-timetable-fczu2l407-dustljhs-projects.vercel.app",
     ]
     configured = os.getenv("CORS_ORIGINS", "").split(",")
-    return list(dict.fromkeys(
-        origin.strip().rstrip("/") for origin in defaults + configured
-        if origin.strip() and origin.strip() != "*"
-    ))
+    return list(
+        dict.fromkeys(
+            origin.strip().rstrip("/")
+            for origin in defaults + configured
+            if origin.strip() and origin.strip() != "*"
+        )
+    )
 
 
 app.add_middleware(
@@ -70,7 +77,10 @@ def read_catalog_queries(queries):
                     return results
     except Exception as error:
         logger.error("Catalog query failed (%s)", type(error).__name__)
-        raise HTTPException(status_code=503, detail="DB 조회에 실패했습니다. 백엔드 DB 설정을 확인하세요.") from None
+        raise HTTPException(
+            status_code=503,
+            detail="DB 조회에 실패했습니다. 백엔드 DB 설정을 확인하세요.",
+        ) from None
 
 
 CATALOG_CACHE_SECONDS = float(os.getenv("CATALOG_CACHE_SECONDS", "2"))
@@ -79,8 +89,10 @@ _catalog_lock = Lock()
 
 
 def _catalog_fresh():
-    return (_catalog_cache["body"] is not None
-            and time.monotonic() - _catalog_cache["at"] < CATALOG_CACHE_SECONDS)
+    return (
+        _catalog_cache["body"] is not None
+        and time.monotonic() - _catalog_cache["at"] < CATALOG_CACHE_SECONDS
+    )
 
 
 def clear_catalog_cache():
@@ -118,8 +130,9 @@ def courses():
 
 
 def get_courses():
-    courses, schedules = read_catalog_queries([
-        '''SELECT oc.id, c."courseCode", c.title, c.credit,
+    courses, schedules = read_catalog_queries(
+        [
+            """SELECT oc.id, c."courseCode", c.title, c.credit,
            oc."classificationPath"[1] AS category,
            oc."classificationPath"[2] AS "courseType",
            oc."classificationPath"[3] AS "generalEducationArea",
@@ -135,13 +148,14 @@ def get_courses():
            JOIN public.departments d ON d.id=oc."departmentId"
            JOIN public.course_seats ss ON ss."openCourseId"=oc.id
            WHERE oc.active
-           ORDER BY oc.id''',
-        '''SELECT s.id, s."dayOfWeek", s."startPeriod", s."endPeriod",
+           ORDER BY oc.id""",
+            """SELECT s.id, s."dayOfWeek", s."startPeriod", s."endPeriod",
            s.classroom, s."openCourseId"
            FROM public.schedules s
            JOIN public.open_courses oc ON oc.id=s."openCourseId"
-           WHERE oc.active ORDER BY s.id''',
-    ])
+           WHERE oc.active ORDER BY s.id""",
+        ]
+    )
     schedules_by_course = {}
     for schedule in schedules:
         schedules_by_course.setdefault(schedule["openCourseId"], []).append(schedule)
@@ -154,19 +168,23 @@ def get_courses():
 
 @app.get("/api/notices")
 def get_notices():
-    return read_catalog_queries([
-        '''SELECT id, title, content, author, is_pinned, created_at
+    return read_catalog_queries(
+        [
+            """SELECT id, title, content, author, is_pinned, created_at
            FROM public.notice
-           ORDER BY is_pinned DESC NULLS LAST, created_at DESC, id DESC'''
-    ])[0]
+           ORDER BY is_pinned DESC NULLS LAST, created_at DESC, id DESC"""
+        ]
+    )[0]
 
 
 @app.get("/departments")
 def get_departments():
-    return read_catalog_queries([
-        '''SELECT id, "collegeName", "facultyName", "majorName"
-           FROM public.departments ORDER BY id'''
-    ])[0]
+    return read_catalog_queries(
+        [
+            """SELECT id, "collegeName", "facultyName", "majorName"
+           FROM public.departments ORDER BY id"""
+        ]
+    )[0]
 
 
 def save_import(items, *, departments=False, replace_all=True, edit_id=None):
@@ -184,25 +202,44 @@ def save_import(items, *, departments=False, replace_all=True, edit_id=None):
                                "collegeName"=EXCLUDED."collegeName",
                                "facultyName"=EXCLUDED."facultyName",
                                "majorName"=EXCLUDED."majorName"''',
-                            [(d["id"], d.get("collegeName") or None,
-                              d.get("facultyName") or None, d["majorName"]) for d in items],
+                            [
+                                (
+                                    d["id"],
+                                    d.get("collegeName") or None,
+                                    d.get("facultyName") or None,
+                                    d["majorName"],
+                                )
+                                for d in items
+                            ],
                         )
                     else:
-                        cursor.execute('SELECT id FROM public.departments')
+                        cursor.execute("SELECT id FROM public.departments")
                         known = {row[0] for row in cursor.fetchall()}
                         requested = {d["departmentId"] for d in items}
-                        requested.update(i for d in items for i in d["excludedDepartmentIds"])
+                        requested.update(
+                            i for d in items for i in d["excludedDepartmentIds"]
+                        )
                         if not requested <= known:
-                            raise HTTPException(422, "등록되지 않은 학과코드가 있습니다. 학과 엑셀을 먼저 적용하세요.")
-                        cursor.execute('SELECT public.tt_save_catalog(%s::jsonb, %s, %s)',
-                                       (Json(items), replace_all, edit_id))
+                            raise HTTPException(
+                                422,
+                                "등록되지 않은 학과코드가 있습니다. 학과 엑셀을 먼저 적용하세요.",
+                            )
+                        cursor.execute(
+                            "SELECT public.tt_save_catalog(%s::jsonb, %s, %s)",
+                            (Json(items), replace_all, edit_id),
+                        )
     except HTTPException:
         raise
     except IntegrityError:
-        raise HTTPException(422, "DB 제약조건에 맞지 않는 데이터가 있습니다. 시트는 적용되지 않았습니다.") from None
+        raise HTTPException(
+            422,
+            "DB 제약조건에 맞지 않는 데이터가 있습니다. 시트는 적용되지 않았습니다.",
+        ) from None
     except Exception as error:
         logger.error("Catalog import failed (%s)", type(error).__name__)
-        raise HTTPException(503, "DB 저장에 실패했습니다. 시트는 적용되지 않았습니다.") from None
+        raise HTTPException(
+            503, "DB 저장에 실패했습니다. 시트는 적용되지 않았습니다."
+        ) from None
     clear_catalog_cache()
 
 
@@ -252,7 +289,7 @@ def delete_course(course_id: int):
         with closing(get_connection()) as conn:
             with conn:
                 with conn.cursor() as cursor:
-                    cursor.execute('SELECT public.tt_delete_course(%s)', (course_id,))
+                    cursor.execute("SELECT public.tt_delete_course(%s)", (course_id,))
     except Exception as error:
         logger.error("Course deletion failed (%s)", type(error).__name__)
         raise HTTPException(503, "과목 삭제에 실패했습니다.") from None
@@ -266,13 +303,18 @@ def syllabus_query(method, course_id, body=None):
             with conn:
                 with conn.cursor(cursor_factory=RealDictCursor) as cursor:
                     if method == "GET":
-                        cursor.execute('''SELECT id, "syllabusPath", "syllabusName"
-                                          FROM public.open_courses WHERE id=%s''', (course_id,))
+                        cursor.execute(
+                            """SELECT id, "syllabusPath", "syllabusName"
+                                          FROM public.open_courses WHERE id=%s""",
+                            (course_id,),
+                        )
                     else:
-                        cursor.execute('''UPDATE public.open_courses SET
+                        cursor.execute(
+                            '''UPDATE public.open_courses SET
                                           "syllabusPath"=%s, "syllabusName"=%s WHERE id=%s
                                           RETURNING id, "syllabusPath", "syllabusName"''',
-                                       (body["syllabusPath"], body["syllabusName"], course_id))
+                            (body["syllabusPath"], body["syllabusName"], course_id),
+                        )
                     rows = [dict(row) for row in cursor.fetchall()]
                     if method != "GET" and not rows:
                         raise HTTPException(404, "강좌를 찾을 수 없습니다.")
@@ -283,11 +325,12 @@ def syllabus_query(method, course_id, body=None):
         raise
     except Exception as error:
         logger.error("Syllabus query failed (%s)", type(error).__name__)
-        raise HTTPException(503, "강의계획서 정보를 DB에서 처리하지 못했습니다.") from None
+        raise HTTPException(
+            503, "강의계획서 정보를 DB에서 처리하지 못했습니다."
+        ) from None
 
 
 async def syllabus_db(method, table, body=None, params=None):
-    # Adapter for the existing syllabus module's narrow GET/PATCH contract.
     if table != "open_courses" or method not in {"GET", "PATCH"}:
         raise ValueError("Unsupported syllabus query")
     course_id = int(params["id"].removeprefix("eq."))
@@ -299,23 +342,28 @@ install_syllabi(app, syllabus_db)
 
 @app.get("/filter-categories")
 def get_filter_categories():
-    # There is no filter table: derive classifications from active courses.
-    rows = read_catalog_queries([
-        '''SELECT DISTINCT "classificationPath" FROM public.open_courses
+    rows = read_catalog_queries(
+        [
+            '''SELECT DISTINCT "classificationPath" FROM public.open_courses
            WHERE active ORDER BY "classificationPath"'''
-    ])[0]
+        ]
+    )[0]
     categories = []
     ids = {}
     for row in rows:
         path = row["classificationPath"] or []
         for depth, name in enumerate(path):
-            key = tuple(path[:depth + 1])
+            key = tuple(path[: depth + 1])
             if key in ids:
                 continue
             node_id = len(ids) + 1
             ids[key] = node_id
-            node = {"id": node_id, "name": name, "value": name,
-                    "field": "category" if depth == 0 else f"classificationPath.{depth}"}
+            node = {
+                "id": node_id,
+                "name": name,
+                "value": name,
+                "field": "category" if depth == 0 else f"classificationPath.{depth}",
+            }
             if depth:
                 node["parentId"] = ids[key[:-1]]
             if depth == 1 and path[0] == "전공":
@@ -323,7 +371,6 @@ def get_filter_categories():
             elif depth == 1 and path[0] == "마이크로디그리":
                 node["childFields"] = ["majorName"]
             categories.append(node)
-    # Fixed UI filters have no separate persistence in the current schema.
     next_id = len(ids) + 1
     for name, field, options in [
         ("학년", "targetGrade", [(f"{n}학년", n) for n in range(1, 5)]),
@@ -334,8 +381,15 @@ def get_filter_categories():
         categories.append({"id": parent_id, "name": name, "isFixed": True})
         next_id += 1
         for label, value in options:
-            categories.append({"id": next_id, "name": label, "parentId": parent_id,
-                               "field": field, "value": value})
+            categories.append(
+                {
+                    "id": next_id,
+                    "name": label,
+                    "parentId": parent_id,
+                    "field": field,
+                    "value": value,
+                }
+            )
             next_id += 1
     return categories
 
@@ -344,13 +398,15 @@ def get_filter_categories():
 async def save_student(body: StudentIdUpdate, c=Depends(claims)):
     if c["role"] != "student":
         raise HTTPException(403, "학생 세션이 필요합니다.")
-    rows = await db("GET", "students", params={"owner": f'eq.{c["sub"]}'})
+    rows = await db("GET", "students", params={"owner": f"eq.{c['sub']}"})
     if not rows:
         raise HTTPException(404, "학생 정보가 없습니다.")
     existing = await db("GET", "students", params={"studentId": f"eq.{body.studentId}"})
     if any(row["owner"] != c["sub"] for row in existing):
         raise HTTPException(409, "이미 등록된 학번입니다.")
-    updated = await db("PATCH", "students", body.model_dump(), {"owner": f'eq.{c["sub"]}'})
+    updated = await db(
+        "PATCH", "students", body.model_dump(), {"owner": f"eq.{c['sub']}"}
+    )
     student = Student.model_validate(updated[0]).model_dump()
     return {"token": token("student", c["sub"]), "student": student}
 
@@ -359,16 +415,17 @@ async def save_student(body: StudentIdUpdate, c=Depends(claims)):
 async def me(c=Depends(claims)):
     if c["role"] != "student":
         raise HTTPException(403, "학생 세션이 필요합니다.")
-    rows = await db("GET", "students", params={"owner": f'eq.{c["sub"]}'})
+    rows = await db("GET", "students", params={"owner": f"eq.{c['sub']}"})
     if not rows:
         raise HTTPException(404, "학생 정보가 없습니다.")
     return Student.model_validate(rows[0]).model_dump()
 
 
-
-
 async def db(*args, **kwargs):
-    if len(args) > 1 and args[1] in {"rpc/tt_enrollment_state", "rpc/tt_apply_enrollments"}:
+    if len(args) > 1 and args[1] in {
+        "rpc/tt_enrollment_state",
+        "rpc/tt_apply_enrollments",
+    }:
         result = await run_in_threadpool(enrollment_query, *args, **kwargs)
         if args[1] == "rpc/tt_apply_enrollments":
             clear_catalog_cache()

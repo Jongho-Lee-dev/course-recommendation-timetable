@@ -1,4 +1,3 @@
-
 import { useUserStore } from "../store/userStore";
 import { useCatalog } from "../../shared/hooks/useCatalog";
 import { useMemo, useState } from "react";
@@ -23,9 +22,7 @@ export default function CourseSearchPage() {
   const { categories } = useCatalog().data!;
   const courses = useCourseCatalogStore((state) => state.courses);
 
-  const maxCredits = useUserStore(
-    (state) => state.user?.maxCredits ?? 18,
-  );
+  const maxCredits = useUserStore((state) => state.user?.maxCredits ?? 18);
 
   const [keyword, setKeyword] = useState("");
   const [professorKeyword, setProfessorKeyword] = useState("");
@@ -88,9 +85,7 @@ export default function CourseSearchPage() {
           options = option.children ?? [];
         }
 
-        return chosen.every((option) =>
-          matchesCourseFilter(course, option),
-        );
+        return chosen.every((option) => matchesCourseFilter(course, option));
       });
     });
 

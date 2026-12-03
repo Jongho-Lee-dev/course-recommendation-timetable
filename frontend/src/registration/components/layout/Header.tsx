@@ -1,5 +1,13 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { Bell, CalendarDays, Home, Search, Sparkles, MessageCircle, UserRound } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  Home,
+  Search,
+  Sparkles,
+  MessageCircle,
+  UserRound,
+} from "lucide-react";
 import { useUserStore } from "../../store/userStore";
 
 const links = [

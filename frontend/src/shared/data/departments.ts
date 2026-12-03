@@ -1,6 +1,5 @@
 import type { Department } from "../types/database";
 
-// 학과코드는 소속 및 수강 제외 대상에서 함께 사용하는 고유 번호입니다.
 export const departments: Department[] = [
   {
     id: 1,

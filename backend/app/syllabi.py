@@ -74,11 +74,7 @@ def install_syllabi(app, db):
             b"%PDF-"
         ):
             raise HTTPException(422, "PDF 파일만 업로드할 수 있습니다.")
-        name = (
-            (file.filename or "syllabus.pdf")
-            .replace("\\", "/")
-            .split("/")[-1][:200]
-        )
+        name = (file.filename or "syllabus.pdf").replace("\\", "/").split("/")[-1][:200]
         path = f"{course_id}/{uuid4().hex}.pdf"
         await storage_request(
             "POST",

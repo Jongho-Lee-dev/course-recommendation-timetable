@@ -20,7 +20,6 @@ type EnrollmentStore = {
   change: (ids: number[], action: "add" | "cancel") => Promise<boolean>;
 };
 
-// Session and request versions prevent old responses from overwriting a newer save.
 let version = 0;
 const session = () => sessionStorage.getItem("student-token");
 export const useEnrollmentStore = create<EnrollmentStore>((set, get) => {
@@ -31,7 +30,11 @@ export const useEnrollmentStore = create<EnrollmentStore>((set, get) => {
     set({ enrolled: result.enrolled, loaded: true, error: null });
   };
   return {
-    enrolled: [], loading: false, busy: false, loaded: false, error: null,
+    enrolled: [],
+    loading: false,
+    busy: false,
+    loaded: false,
+    error: null,
     load: async () => {
       if (get().busy) return;
       const token = session();
@@ -42,11 +45,20 @@ export const useEnrollmentStore = create<EnrollmentStore>((set, get) => {
       }
       set({ loading: true, error: null });
       try {
-        const result = await api<EnrollmentState>("/enrollments", {}, "student");
+        const result = await api<EnrollmentState>(
+          "/enrollments",
+          {},
+          "student",
+        );
         if (request === version && token === session()) apply(result);
       } catch (error) {
         if (request === version && token === session())
-          set({ error: error instanceof Error ? error.message : "신청내역을 불러오지 못했습니다." });
+          set({
+            error:
+              error instanceof Error
+                ? error.message
+                : "신청내역을 불러오지 못했습니다.",
+          });
       } finally {
         if (request === version) set({ loading: false });
       }
@@ -62,16 +74,28 @@ export const useEnrollmentStore = create<EnrollmentStore>((set, get) => {
       const request = ++version;
       set({ busy: true, loading: false, error: null });
       try {
-        const result = await api<EnrollmentState>("/enrollments", {
-          method: "POST", body: JSON.stringify({ courseIds: ids, action }),
-        }, "student");
+        const result = await api<EnrollmentState>(
+          "/enrollments",
+          {
+            method: "POST",
+            body: JSON.stringify({ courseIds: ids, action }),
+          },
+          "student",
+        );
         if (request !== version || token !== session()) return false;
         apply(result);
-        toast.success(action === "add" ? "수강신청이 완료되었습니다." : "수강신청을 취소했습니다.");
+        toast.success(
+          action === "add"
+            ? "수강신청이 완료되었습니다."
+            : "수강신청을 취소했습니다.",
+        );
         return true;
       } catch (error) {
         if (request === version && token === session()) {
-          const message = error instanceof Error ? error.message : "수강신청 처리에 실패했습니다.";
+          const message =
+            error instanceof Error
+              ? error.message
+              : "수강신청 처리에 실패했습니다.";
           set({ error: message });
           toast.error(message);
         }
@@ -86,5 +110,11 @@ export const useEnrollmentStore = create<EnrollmentStore>((set, get) => {
 useUserStore.subscribe((state, previous) => {
   if (state.user?.studentId === previous.user?.studentId) return;
   version++;
-  useEnrollmentStore.setState({ enrolled: [], loaded: false, busy: false, loading: false, error: null });
+  useEnrollmentStore.setState({
+    enrolled: [],
+    loaded: false,
+    busy: false,
+    loading: false,
+    error: null,
+  });
 });

@@ -96,7 +96,6 @@ export default function CourseFilters({
 }: CourseFiltersProps) {
   const { courses, categories } = useCatalog().data!;
   const courseFilters = filters ?? createCourseFilters(courses, categories);
-  // 버튼 표시와 실제 검색 조건이 항상 같은 상태를 사용한다.
   const activeFilterId =
     courseFilters.find(
       (filter) => !filter.isFixed && selectedFilters[filter.id]?.length,
@@ -117,8 +116,6 @@ export default function CourseFilters({
   const handleFilterToggle = (filterId: number) => {
     setSelectedFilters((prev) => {
       const next = { ...prev };
-      // 분류를 해제하거나 전환할 때 하위 조건도 함께 제거한다.
-      // 학년, 요일, 수업 형태 등 독립적인 조건은 유지한다.
       courseFilters
         .filter((filter) => !filter.isFixed)
         .forEach((filter) => {

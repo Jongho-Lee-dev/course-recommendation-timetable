@@ -3,6 +3,7 @@
 시간은 학생 컴퓨터가 아니라 DB 서버 시간(now())으로 판단합니다.
 테이블은 처음 사용할 때 자동으로 만들어집니다.
 """
+
 import logging
 from contextlib import closing
 from threading import Lock
@@ -16,7 +17,6 @@ from .database import get_connection
 
 logger = logging.getLogger(__name__)
 
-# 기간은 한 개만 저장합니다(id=1).
 TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS public.registration_period (
     id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
@@ -34,7 +34,6 @@ DO $$ BEGIN
 END $$;
 """
 
-# 기간과 DB 서버 시간을 한 번에 읽습니다 (기간이 없으면 startsAt 등이 NULL).
 STATE_SQL = """
 SELECT (extract(epoch FROM now()) * 1000)::bigint AS now,
        (extract(epoch FROM p."startsAt") * 1000)::bigint AS "startsAt",
@@ -50,6 +49,7 @@ _table_lock = Lock()
 
 class PeriodInput(BaseModel):
     """시작·종료 시각 (밀리초 단위 Unix 시간). startsAt을 비우면 지금 바로 시작합니다."""
+
     startsAt: int | None = Field(default=None, ge=0)
     endsAt: int = Field(ge=0)
 
@@ -117,29 +117,41 @@ def save_period(body: PeriodInput):
         raise HTTPException(422, "종료 시간은 시작 시간보다 이후여야 합니다.")
     if body.endsAt <= now:
         raise HTTPException(422, "종료 시간은 현재보다 이후여야 합니다.")
-    _run([(
-        """
+    _run(
+        [
+            (
+                """
         INSERT INTO public.registration_period (id, "startsAt", "endsAt", stopped, "updatedAt")
         VALUES (1, to_timestamp(%s / 1000.0), to_timestamp(%s / 1000.0), false, now())
         ON CONFLICT (id) DO UPDATE SET "startsAt" = excluded."startsAt",
             "endsAt" = excluded."endsAt", stopped = false, "updatedAt" = now()
         """,
-        (starts, body.endsAt),
-    )])
+                (starts, body.endsAt),
+            )
+        ]
+    )
     return state_response(*read_state())
 
 
 def stop_period():
     """진행 중이면 지금 종료하고, 아직 시작 전이면 예약을 취소합니다."""
-    _run([
-        ("""
+    _run(
+        [
+            (
+                """
         UPDATE public.registration_period
         SET stopped = true, "endsAt" = least("endsAt", greatest(now(), "startsAt" + interval '1 millisecond')),
             "updatedAt" = now()
         WHERE id = 1 AND "startsAt" <= now()
-        """, None),
-        ('DELETE FROM public.registration_period WHERE id = 1 AND "startsAt" > now()', None),
-    ])
+        """,
+                None,
+            ),
+            (
+                'DELETE FROM public.registration_period WHERE id = 1 AND "startsAt" > now()',
+                None,
+            ),
+        ]
+    )
     return state_response(*read_state())
 
 

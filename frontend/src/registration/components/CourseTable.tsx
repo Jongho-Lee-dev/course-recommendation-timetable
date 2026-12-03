@@ -1,4 +1,3 @@
-
 import { useUserStore } from "../store/userStore";
 import type { CourseListItem } from "../../shared/types/database";
 import { toast } from "sonner";
@@ -30,9 +29,7 @@ export default function CourseTable({
   togglePreSelected,
 }: CourseTableProps) {
   const { departments } = useCatalog().data!;
-  const departmentNames = new Map(
-    departments.map((d) => [d.id, d.majorName]),
-  );
+  const departmentNames = new Map(departments.map((d) => [d.id, d.majorName]));
   const user = useUserStore((state) => state.user);
 
   const handleToggleCourse = (course: CourseListItem) => {
@@ -90,9 +87,7 @@ export default function CourseTable({
 
       <div className="max-h-[470px] overflow-y-auto">
         {courses.map((course) => {
-          const isSelected = selected.some(
-            (item) => item.id === course.id,
-          );
+          const isSelected = selected.some((item) => item.id === course.id);
 
           const isPreSelected = preSelected.some(
             (item) => item.id === course.id,
@@ -103,8 +98,7 @@ export default function CourseTable({
           ].map((id) => departmentNames.get(id) ?? `학과 ID ${id}`);
 
           const isFull =
-            course.isFull ??
-            (course.enrolledCount ?? 0) >= course.capacity;
+            course.isFull ?? (course.enrolledCount ?? 0) >= course.capacity;
 
           const isExcluded = isExcludedFromCourse(course, user);
 
@@ -165,9 +159,7 @@ export default function CourseTable({
                 type="button"
                 disabled={(isExcluded || isFull) && !isSelected}
                 title={
-                  isExcluded
-                    ? "소속 전공이 수강 제외 대상입니다."
-                    : undefined
+                  isExcluded ? "소속 전공이 수강 제외 대상입니다." : undefined
                 }
                 className={`rounded-md px-1.5 py-1.5 text-[8px] disabled:cursor-not-allowed disabled:bg-[#ececf0] disabled:text-[#777a88] ${
                   isSelected

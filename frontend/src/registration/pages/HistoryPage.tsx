@@ -6,13 +6,29 @@ import { useRegistrationStatus } from "../../shared/hooks/useRegistrationStatus"
 
 export default function HistoryPage() {
   const selected = useCourseStore((s) => s.selected);
-  const { enrolled: history, loading, busy, loaded, error, load, change } = useEnrollmentStore();
-  useEffect(() => { void load(); }, [load]);
+  const {
+    enrolled: history,
+    loading,
+    busy,
+    loaded,
+    error,
+    load,
+    change,
+  } = useEnrollmentStore();
+  useEffect(() => {
+    void load();
+  }, [load]);
   const { canEnroll, closedMessage } = useRegistrationStatus();
   const [keyword, setKeyword] = useState("");
   const [tab, setTab] = useState("전체");
-  const pending = selected.filter(course => !history.some(item => item.id === course.id));
-  const addAll = () => void change(pending.map(course => course.id), "add");
+  const pending = selected.filter(
+    (course) => !history.some((item) => item.id === course.id),
+  );
+  const addAll = () =>
+    void change(
+      pending.map((course) => course.id),
+      "add",
+    );
   const filtered = useMemo(
     () =>
       history.filter(
@@ -28,10 +44,15 @@ export default function HistoryPage() {
   return (
     <main className="mx-auto w-full max-w-[1500px] px-4 py-6 font-['Pretendard',sans-serif] text-[#20212b] min-[1101px]:px-7">
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Metric label="신청 완료" value={loaded ? `${history.length}과목` : "—"} />
+        <Metric
+          label="신청 완료"
+          value={loaded ? `${history.length}과목` : "—"}
+        />
         <Metric
           label="신청 학점"
-          value={loaded ? `${history.reduce((s, c) => s + c.credit, 0)}학점` : "—"}
+          value={
+            loaded ? `${history.reduce((s, c) => s + c.credit, 0)}학점` : "—"
+          }
         />
         <Metric label="현재 시간표" value={`${selected.length}과목`} />
       </div>
@@ -52,20 +73,27 @@ export default function HistoryPage() {
             <div className="flex gap-2">
               <button
                 onClick={addAll}
-                disabled={busy || loading || !loaded || !pending.length || !canEnroll}
+                disabled={
+                  busy || loading || !loaded || !pending.length || !canEnroll
+                }
                 className="rounded-lg bg-[#7658e9] px-3 py-2 text-[9px] font-bold text-white disabled:opacity-40"
               >
                 {busy ? "처리 중…" : "현재 시간표 수강신청"}
               </button>
               <button
-                disabled={busy || loading || !loaded || !history.length || !canEnroll}
+                disabled={
+                  busy || loading || !loaded || !history.length || !canEnroll
+                }
                 aria-label="전체 수강신청 취소"
                 onClick={() => {
                   if (
                     history.length &&
                     window.confirm("신청한 모든 강좌를 취소할까요?")
                   )
-                    void change(history.map(course => course.id), "cancel");
+                    void change(
+                      history.map((course) => course.id),
+                      "cancel",
+                    );
                 }}
                 className="rounded-lg border border-[#dedfe5] p-2 text-[#777985]"
               >
@@ -86,7 +114,13 @@ export default function HistoryPage() {
                 className="w-full rounded-lg border border-[#dddfe6] py-2.5 pl-9 pr-3 text-[9px] outline-none focus:border-[#a99aed]"
               />
             </div>
-            <button onClick={() => void load()} disabled={busy || loading} className="rounded-lg border px-3 py-2 text-[9px]">새로고침</button>
+            <button
+              onClick={() => void load()}
+              disabled={busy || loading}
+              className="rounded-lg border px-3 py-2 text-[9px]"
+            >
+              새로고침
+            </button>
             {["전체", "신청완료"].map((t) => (
               <button
                 key={t}
@@ -98,9 +132,21 @@ export default function HistoryPage() {
             ))}
           </div>
         </header>
-        {closedMessage && <p role="status" className="px-5 py-3 text-xs text-[#777985]">{closedMessage} 신청과 취소는 수강신청 기간에만 할 수 있습니다.</p>}
-        {error && <p role="alert" className="px-5 py-3 text-xs text-red-600">{error} 위의 새로고침으로 다시 조회하세요.</p>}
-        {loading && <p role="status" className="px-5 py-3 text-xs">신청내역을 불러오는 중입니다…</p>}
+        {closedMessage && (
+          <p role="status" className="px-5 py-3 text-xs text-[#777985]">
+            {closedMessage} 신청과 취소는 수강신청 기간에만 할 수 있습니다.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="px-5 py-3 text-xs text-red-600">
+            {error} 위의 새로고침으로 다시 조회하세요.
+          </p>
+        )}
+        {loading && (
+          <p role="status" className="px-5 py-3 text-xs">
+            신청내역을 불러오는 중입니다…
+          </p>
+        )}
         {!loaded ? null : filtered.length === 0 ? (
           <div className="py-20 text-center text-[10px] text-[#9699a7]">
             {history.length
@@ -143,7 +189,9 @@ export default function HistoryPage() {
                   disabled={busy || loading || !canEnroll}
                   aria-label={`${course.title} 수강신청 취소`}
                   onClick={() => {
-                    if (window.confirm(`'${course.title}' 수강신청을 취소할까요?`))
+                    if (
+                      window.confirm(`'${course.title}' 수강신청을 취소할까요?`)
+                    )
                       void change([course.id], "cancel");
                   }}
                   className="rounded-lg border border-[#dedfe5] p-2 text-[#9a9daa] hover:text-[#df6471]"

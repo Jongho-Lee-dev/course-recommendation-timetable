@@ -1,4 +1,3 @@
-
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CourseListItem } from "../../shared/types/database";
@@ -57,7 +56,6 @@ export const useCourseStore = create<CourseStore>()(
           };
         }),
 
-      // 예비 수강신청
       togglePreSelected: (draft) => {
         if (!preTimetableOwner) return;
         const { preSelected, catalog } = get();
@@ -76,12 +74,9 @@ export const useCourseStore = create<CourseStore>()(
 
       removePreSelected: (courseId) =>
         set((state) => ({
-          preSelected: state.preSelected.filter(
-            (item) => item.id !== courseId,
-          ),
+          preSelected: state.preSelected.filter((item) => item.id !== courseId),
         })),
 
-      // 예비 신청 강좌를 본 수강신청으로 이동
       applyPreSelected: () => {
         const { preSelected, catalog } = get();
         let added = 0;
@@ -110,14 +105,11 @@ export const useCourseStore = create<CourseStore>()(
         toast.success(`${added}개 강좌를 본 수강신청 목록에 추가했습니다.`);
       },
 
-      // 본 수강신청
       setSelected: (courses) => {
         const working: CourseListItem[] = [];
 
         for (const draft of courses) {
-          const course = get().catalog.find(
-            (item) => item.id === draft.id,
-          );
+          const course = get().catalog.find((item) => item.id === draft.id);
 
           if (!course) {
             toast.error("개설되지 않은 강의가 포함되어 있습니다.");
@@ -155,9 +147,7 @@ export const useCourseStore = create<CourseStore>()(
         const course = catalog.find((item) => item.id === draft.id);
 
         if (!course) {
-          toast.error(
-            "개설되지 않은 강의입니다. 강의 정보를 새로고침하세요.",
-          );
+          toast.error("개설되지 않은 강의입니다. 강의 정보를 새로고침하세요.");
           return;
         }
 
@@ -200,7 +190,6 @@ export const useCourseStore = create<CourseStore>()(
         selected,
         favorites,
       }),
-      // Legacy shared drafts have no owner; never assign them to a new login.
       merge: (persisted, current) => {
         const saved = persisted as Partial<CourseStore> | null;
         return {
@@ -225,7 +214,6 @@ useCourseStore.subscribe((state, previous) => {
 useUserStore.subscribe((state) => {
   const nextOwner = state.user?.studentId;
   if (nextOwner === preTimetableOwner) return;
-  // Clear ownership during the switch so another user's draft is never written.
   preTimetableOwner = undefined;
   useCourseStore.setState({ preSelected: readPreTimetable(nextOwner) });
   preTimetableOwner = nextOwner;

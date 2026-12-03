@@ -104,7 +104,7 @@ def export_excel(courses: list[dict]) -> bytes:
     sheet.append(HEADERS)
     for c in courses:
         path = (c["classificationPath"] + [""] * 5)[:5]
-        for s in (c["schedules"] if not c["isOnline"] else [{}]):
+        for s in c["schedules"] if not c["isOnline"] else [{}]:
             sheet.append(
                 path
                 + [

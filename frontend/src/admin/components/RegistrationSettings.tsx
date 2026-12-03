@@ -58,7 +58,6 @@ export default function RegistrationSettings() {
   const applyPreview = (immediate: boolean) => {
     setError("");
     setMessage("");
-    // 이 컴퓨터 시계가 틀려도 서버 시간 기준으로 확인합니다.
     const currentTime = Date.now() + offset;
     if (
       !fields.endDate ||
@@ -135,9 +134,7 @@ export default function RegistrationSettings() {
 
       <div className="mb-5 grid gap-3 min-[901px]:grid-cols-3">
         <div className="rounded-lg border border-[#e4e5eb] bg-[#fafafd] p-4">
-          <span className="text-[10px] text-[#858796]">
-            현재 상태
-          </span>
+          <span className="text-[10px] text-[#858796]">현재 상태</span>
           <div className="mt-2" role="status">
             <strong
               className={`inline-flex rounded-md px-2.5 py-1 text-xs ${status === "open" ? "bg-emerald-50 text-emerald-700" : status === "scheduled" ? "bg-[#f0edff] text-[#7658e9]" : "bg-[#ececf0] text-[#777985]"}`}

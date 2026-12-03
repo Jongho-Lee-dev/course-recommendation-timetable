@@ -73,7 +73,6 @@ def install_auth(app, db, token, departments):
             params={"studentId": f"eq.{body.studentId.strip()}", "limit": "1"},
         )
         row = rows[0] if rows else None
-        # 존재하지 않는 학번도 같은 해시 계산을 거칩니다.
         stored = row.get("passwordHash") if row else None
         valid = await asyncio.to_thread(
             password_matches,

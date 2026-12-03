@@ -15,7 +15,6 @@ type PeriodResponse = {
 
 type RegistrationStore = {
   preview: RegistrationPreview | null;
-  // 서버 시간 - 이 컴퓨터 시간. 남은 시간을 서버 기준으로 계산합니다.
   offset: number;
   updatedAt: number;
   loaded: boolean;
@@ -25,7 +24,6 @@ type RegistrationStore = {
   stop: () => Promise<void>;
 };
 
-// 여러 화면이 동시에 불러도 요청은 한 번만 보냅니다.
 let inflight: Promise<void> | null = null;
 let lastLoadedAt = 0;
 
@@ -48,7 +46,8 @@ export const useRegistrationStore = create<RegistrationStore>()((set) => {
     error: null,
     load: (force = false) => {
       if (inflight) return inflight;
-      if (!force && Date.now() - lastLoadedAt < 10_000) return Promise.resolve();
+      if (!force && Date.now() - lastLoadedAt < 10_000)
+        return Promise.resolve();
       inflight = api<PeriodResponse>("/registration-period")
         .then(apply)
         .catch((error) =>
@@ -128,7 +127,6 @@ export function getRegistrationSummary(
   };
 }
 
-// 신청이 막혔을 때 학생에게 보여줄 문구
 export function registrationClosedMessage(
   status: string,
   preview: RegistrationPreview | null,

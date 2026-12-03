@@ -19,7 +19,7 @@ async def run(student_id, password):
         "PATCH",
         "students",
         {"passwordHash": await asyncio.to_thread(password_hash, password)},
-        {"owner": f'eq.{rows[0]["owner"]}'},
+        {"owner": f"eq.{rows[0]['owner']}"},
     )
     print("비밀번호 설정 완료. 기존 학생 정보와 신청내역은 유지됩니다.")
 

@@ -1,7 +1,11 @@
 import { useCatalog } from "../../shared/hooks/useCatalog";
 import { toast } from "sonner";
-import { useState } from "react"
-import { readCourseExcel, convertCourseExcel, type ExcelValidationError, } from "../utils/importCourses";
+import { useState } from "react";
+import {
+  readCourseExcel,
+  convertCourseExcel,
+  type ExcelValidationError,
+} from "../utils/importCourses";
 import type { CourseListItem } from "../../shared/types/database";
 import { useCourseCatalogStore } from "../../shared/store/courseCatalogStore";
 import { api } from "../../shared/api";
@@ -13,7 +17,9 @@ export default function CourseExcelImport() {
   const [rows, setRows] = useState<unknown[][]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<ExcelValidationError[]>([]);
+  const [validationErrors, setValidationErrors] = useState<
+    ExcelValidationError[]
+  >([]);
 
   const courses = useCourseCatalogStore((state) => state.courses);
 
@@ -21,12 +27,16 @@ export default function CourseExcelImport() {
 
   return (
     <div>
-      <p className="mb-3">시트를 적용하면 과목 목록이 DB에 저장됩니다. 시트에 없는 기존 과목은 비활성화됩니다.</p>
-      <input type="file"
+      <p className="mb-3">
+        시트를 적용하면 과목 목록이 DB에 저장됩니다. 시트에 없는 기존 과목은
+        비활성화됩니다.
+      </p>
+      <input
+        type="file"
         accept=".xlsx"
         disabled={loading}
         onChange={async (event) => {
-          const file = event.target.files?.[0]
+          const file = event.target.files?.[0];
           event.target.value = "";
           if (!file) return;
 
@@ -45,8 +55,7 @@ export default function CourseExcelImport() {
             setValidationErrors(converted.errors);
             setPreviewCourses(converted.courses);
             setSelectedFile(file);
-          }
-          catch {
+          } catch {
             setError("엑셀 파일을 읽지 못했습니다.");
           } finally {
             setLoading(false);
@@ -79,10 +88,7 @@ export default function CourseExcelImport() {
               {rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>
                   {row.map((cell, columnIndex) => (
-                    <td
-                      key={columnIndex}
-                      className="border px-3 py-2"
-                    >
+                    <td key={columnIndex} className="border px-3 py-2">
                       {String(cell ?? "")}
                     </td>
                   ))}
@@ -95,7 +101,12 @@ export default function CourseExcelImport() {
       <div className="mt-4 flex justify-end">
         <button
           type="button"
-          disabled={loading || !selectedFile || !previewCourses.length || validationErrors.length > 0}
+          disabled={
+            loading ||
+            !selectedFile ||
+            !previewCourses.length ||
+            validationErrors.length > 0
+          }
           onClick={async () => {
             if (!selectedFile) return;
             setLoading(true);
@@ -103,12 +114,23 @@ export default function CourseExcelImport() {
             try {
               const body = new FormData();
               body.append("file", selectedFile);
-              const result = await api<{ savedCount: number }>("/admin/courses-import", { method: "POST", body });
-              setRows([]); setPreviewCourses([]); setSelectedFile(null);
+              const result = await api<{ savedCount: number }>(
+                "/admin/courses-import",
+                { method: "POST", body },
+              );
+              setRows([]);
+              setPreviewCourses([]);
+              setSelectedFile(null);
               toast.success(`${result.savedCount}개 과목을 DB에 저장했습니다.`);
               const refreshed = await catalog.refetch();
-              if (refreshed.data && !refreshed.isError) useCourseCatalogStore.getState().setCourses(refreshed.data.courses);
-              else setError("DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.");
+              if (refreshed.data && !refreshed.isError)
+                useCourseCatalogStore
+                  .getState()
+                  .setCourses(refreshed.data.courses);
+              else
+                setError(
+                  "DB 저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 페이지를 새로고침하세요.",
+                );
             } catch (error) {
               setError(error instanceof Error ? error.message : "DB 저장 실패");
             } finally {
@@ -121,5 +143,5 @@ export default function CourseExcelImport() {
         </button>
       </div>
     </div>
-  )
+  );
 }

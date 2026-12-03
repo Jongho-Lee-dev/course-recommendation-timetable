@@ -85,7 +85,12 @@ export default function TimetablePage() {
       <div className="grid gap-4 min-[1101px]:grid-cols-[minmax(0,1.4fr)_minmax(340px,0.75fr)]">
         <div>
           <WeeklyTimetable selected={selected} />
-          <div className="mt-4"><CourseRegistrationList selected={selected} totalCredits={totalCredits} /></div>
+          <div className="mt-4">
+            <CourseRegistrationList
+              selected={selected}
+              totalCredits={totalCredits}
+            />
+          </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <div className="text-[8px] text-[#9699a7]">
               {savedAt

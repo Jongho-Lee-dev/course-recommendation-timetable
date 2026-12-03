@@ -17,18 +17,144 @@ type Preferences = {
 
 type Recommendation = { courses: CourseListItem[]; reason: string };
 
-export default function AIRecommendationPage({ demoMode = false }: { demoMode?: boolean }) {
-  const catalogCourses = useCourseCatalogStore(state => state.courses);
+export default function AIRecommendationPage({
+  demoMode = false,
+}: {
+  demoMode?: boolean;
+}) {
+  const catalogCourses = useCourseCatalogStore((state) => state.courses);
   const user = useUserStore((s) => s.user);
   const sampleCourses: CourseListItem[] = [
-    { id: 90001, courseCode: "TEST301", title: "테스트 자료구조", category: "전공", courseType: "전공필수", credit: 3, sectionNo: "01", professorName: "테스트 교수", capacity: 40, targetGrade: 2, departmentId: 1, majorName: "컴퓨터공학과", isOnline: false, schedules: [{ id: 1, dayOfWeek: "월", startPeriod: 3, endPeriod: 4, classroom: "테스트 강의실", openCourseId: 90001 }] },
-    { id: 90002, courseCode: "TEST302", title: "테스트 운영체제", category: "전공", courseType: "전공필수", credit: 3, sectionNo: "01", professorName: "테스트 교수", capacity: 40, targetGrade: 3, departmentId: 1, majorName: "컴퓨터공학과", isOnline: false, schedules: [{ id: 2, dayOfWeek: "화", startPeriod: 5, endPeriod: 6, classroom: "테스트 강의실", openCourseId: 90002 }] },
-    { id: 90003, courseCode: "TEST303", title: "테스트 데이터베이스", category: "전공", courseType: "전공선택", credit: 3, sectionNo: "01", professorName: "테스트 교수", capacity: 40, targetGrade: 3, departmentId: 1, majorName: "컴퓨터공학과", isOnline: false, schedules: [{ id: 3, dayOfWeek: "수", startPeriod: 3, endPeriod: 4, classroom: "테스트 강의실", openCourseId: 90003 }] },
-    { id: 90004, courseCode: "TEST304", title: "테스트 인공지능", category: "전공", courseType: "전공선택", credit: 3, sectionNo: "01", professorName: "테스트 교수", capacity: 40, targetGrade: 3, departmentId: 1, majorName: "컴퓨터공학과", isOnline: false, schedules: [{ id: 4, dayOfWeek: "목", startPeriod: 5, endPeriod: 6, classroom: "테스트 강의실", openCourseId: 90004 }] },
-    { id: 90005, courseCode: "TEST305", title: "테스트 소프트웨어공학", category: "전공", courseType: "전공선택", credit: 3, sectionNo: "01", professorName: "테스트 교수", capacity: 40, targetGrade: 3, departmentId: 1, majorName: "컴퓨터공학과", isOnline: false, schedules: [{ id: 5, dayOfWeek: "금", startPeriod: 3, endPeriod: 4, classroom: "테스트 강의실", openCourseId: 90005 }] },
+    {
+      id: 90001,
+      courseCode: "TEST301",
+      title: "테스트 자료구조",
+      category: "전공",
+      courseType: "전공필수",
+      credit: 3,
+      sectionNo: "01",
+      professorName: "테스트 교수",
+      capacity: 40,
+      targetGrade: 2,
+      departmentId: 1,
+      majorName: "컴퓨터공학과",
+      isOnline: false,
+      schedules: [
+        {
+          id: 1,
+          dayOfWeek: "월",
+          startPeriod: 3,
+          endPeriod: 4,
+          classroom: "테스트 강의실",
+          openCourseId: 90001,
+        },
+      ],
+    },
+    {
+      id: 90002,
+      courseCode: "TEST302",
+      title: "테스트 운영체제",
+      category: "전공",
+      courseType: "전공필수",
+      credit: 3,
+      sectionNo: "01",
+      professorName: "테스트 교수",
+      capacity: 40,
+      targetGrade: 3,
+      departmentId: 1,
+      majorName: "컴퓨터공학과",
+      isOnline: false,
+      schedules: [
+        {
+          id: 2,
+          dayOfWeek: "화",
+          startPeriod: 5,
+          endPeriod: 6,
+          classroom: "테스트 강의실",
+          openCourseId: 90002,
+        },
+      ],
+    },
+    {
+      id: 90003,
+      courseCode: "TEST303",
+      title: "테스트 데이터베이스",
+      category: "전공",
+      courseType: "전공선택",
+      credit: 3,
+      sectionNo: "01",
+      professorName: "테스트 교수",
+      capacity: 40,
+      targetGrade: 3,
+      departmentId: 1,
+      majorName: "컴퓨터공학과",
+      isOnline: false,
+      schedules: [
+        {
+          id: 3,
+          dayOfWeek: "수",
+          startPeriod: 3,
+          endPeriod: 4,
+          classroom: "테스트 강의실",
+          openCourseId: 90003,
+        },
+      ],
+    },
+    {
+      id: 90004,
+      courseCode: "TEST304",
+      title: "테스트 인공지능",
+      category: "전공",
+      courseType: "전공선택",
+      credit: 3,
+      sectionNo: "01",
+      professorName: "테스트 교수",
+      capacity: 40,
+      targetGrade: 3,
+      departmentId: 1,
+      majorName: "컴퓨터공학과",
+      isOnline: false,
+      schedules: [
+        {
+          id: 4,
+          dayOfWeek: "목",
+          startPeriod: 5,
+          endPeriod: 6,
+          classroom: "테스트 강의실",
+          openCourseId: 90004,
+        },
+      ],
+    },
+    {
+      id: 90005,
+      courseCode: "TEST305",
+      title: "테스트 소프트웨어공학",
+      category: "전공",
+      courseType: "전공선택",
+      credit: 3,
+      sectionNo: "01",
+      professorName: "테스트 교수",
+      capacity: 40,
+      targetGrade: 3,
+      departmentId: 1,
+      majorName: "컴퓨터공학과",
+      isOnline: false,
+      schedules: [
+        {
+          id: 5,
+          dayOfWeek: "금",
+          startPeriod: 3,
+          endPeriod: 4,
+          classroom: "테스트 강의실",
+          openCourseId: 90005,
+        },
+      ],
+    },
   ];
   const courses = demoMode ? sampleCourses : catalogCourses;
-  const eligibleCourses = courses.filter((course) => !getSelectionError(course, [], user));
+  const eligibleCourses = courses.filter(
+    (course) => !getSelectionError(course, [], user),
+  );
   const selected = useCourseStore((s) => s.selected);
   const setSelected = useCourseStore((s) => s.setSelected);
   const [preferences, setPreferences] = useState<Preferences>({
@@ -53,7 +179,9 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
     }
     setBusy(true);
     try {
-      const result = await api<{ recommendations: { courseIds: number[]; reason: string }[] }>(
+      const result = await api<{
+        recommendations: { courseIds: number[]; reason: string }[];
+      }>(
         "/recommendations",
         {
           method: "POST",
@@ -66,22 +194,30 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
         },
         "student",
       );
-      const byId = new Map(eligibleCourses.map((course) => [course.id, course]));
-      const mapped = result.recommendations.map((item) => {
-        const valid: CourseListItem[] = [];
-        for (const id of item.courseIds) {
-          const course = byId.get(id);
-          if (course && !getSelectionError(course, valid, user)) valid.push(course);
-        }
-        return { courses: valid, reason: item.reason };
-      }).filter((item) => item.courses.length);
-      if (!mapped.length) throw new Error("AI가 추천 과목을 반환하지 않았습니다.");
+      const byId = new Map(
+        eligibleCourses.map((course) => [course.id, course]),
+      );
+      const mapped = result.recommendations
+        .map((item) => {
+          const valid: CourseListItem[] = [];
+          for (const id of item.courseIds) {
+            const course = byId.get(id);
+            if (course && !getSelectionError(course, valid, user))
+              valid.push(course);
+          }
+          return { courses: valid, reason: item.reason };
+        })
+        .filter((item) => item.courses.length);
+      if (!mapped.length)
+        throw new Error("AI가 추천 과목을 반환하지 않았습니다.");
       setRecommendations(mapped);
       setGenerated(true);
       setActive(0);
       toast.success("Gemini AI가 시간표 후보를 만들었습니다.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "AI 추천에 실패했습니다.");
+      toast.error(
+        error instanceof Error ? error.message : "AI 추천에 실패했습니다.",
+      );
     } finally {
       setBusy(false);
     }
@@ -110,9 +246,13 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
               <Sparkles size={19} />
             </div>
             <div>
-              <h1 className="text-sm font-extrabold">AI 시간표 추천{demoMode ? " · TEST" : ""}</h1>
+              <h1 className="text-sm font-extrabold">
+                AI 시간표 추천{demoMode ? " · TEST" : ""}
+              </h1>
               <p className="mt-1 text-[9px] text-[#9699a7]">
-                {demoMode ? "샘플 강좌로 AI 연결을 확인합니다." : "원하는 조건을 설정하면 후보 시간표를 구성합니다."}
+                {demoMode
+                  ? "샘플 강좌로 AI 연결을 확인합니다."
+                  : "원하는 조건을 설정하면 후보 시간표를 구성합니다."}
               </p>
             </div>
           </div>
@@ -166,7 +306,8 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
             disabled={busy}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#7658e9] py-3 text-[10px] font-bold text-white hover:bg-[#6749dc]"
           >
-            <WandSparkles size={14} /> {busy ? "Gemini가 추천 중…" : "AI 추천 시간표 만들기"}
+            <WandSparkles size={14} />{" "}
+            {busy ? "Gemini가 추천 중…" : "AI 추천 시간표 만들기"}
           </button>
         </section>
 
@@ -203,7 +344,8 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
                       추천 {i + 1}
                     </span>
                     <b className="mt-1 block text-[11px]">
-                      {rec.courses.reduce((s, c) => s + c.credit, 0)}학점 · {rec.courses.length}
+                      {rec.courses.reduce((s, c) => s + c.credit, 0)}학점 ·{" "}
+                      {rec.courses.length}
                       과목
                     </b>
                     <span className="mt-1 block truncate text-[8px] text-[#8d8f9c]">
@@ -213,7 +355,11 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
                 ))}
               </div>
               <div className="mt-4 space-y-2">
-                {currentReason && <p className="rounded-xl bg-[#f7f5ff] px-4 py-3 text-[10px] leading-5 text-[#6552ae]">{currentReason}</p>}
+                {currentReason && (
+                  <p className="rounded-xl bg-[#f7f5ff] px-4 py-3 text-[10px] leading-5 text-[#6552ae]">
+                    {currentReason}
+                  </p>
+                )}
                 {current.length ? (
                   current.map((course) => (
                     <div
@@ -253,21 +399,25 @@ export default function AIRecommendationPage({ demoMode = false }: { demoMode?: 
                 )}
               </div>
               <div className="mt-5 flex justify-end">
-                {!demoMode && <button
-                  onClick={apply}
-                  disabled={!current.length}
-                  className="flex items-center gap-2 rounded-xl bg-[#7658e9] px-5 py-3 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#d8d6e3]"
-                >
-                  <Check size={14} /> 이 시간표 사용하기
-                </button>}
+                {!demoMode && (
+                  <button
+                    onClick={apply}
+                    disabled={!current.length}
+                    className="flex items-center gap-2 rounded-xl bg-[#7658e9] px-5 py-3 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#d8d6e3]"
+                  >
+                    <Check size={14} /> 이 시간표 사용하기
+                  </button>
+                )}
               </div>
             </>
           )}
         </section>
       </div>
       <p className="mt-3 px-1 text-[8px] text-[#aaaab4]">
-      ※ 추천은 백엔드에서 Gemini AI로 생성하며, API 키는 서버에만 저장됩니다.
-      {demoMode ? " 테스트 강좌만 사용하며 시간표 저장은 비활성화됩니다." : ""}
+        ※ 추천은 백엔드에서 Gemini AI로 생성하며, API 키는 서버에만 저장됩니다.
+        {demoMode
+          ? " 테스트 강좌만 사용하며 시간표 저장은 비활성화됩니다."
+          : ""}
       </p>
     </main>
   );

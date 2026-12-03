@@ -63,7 +63,11 @@ export default function UserPage() {
     return [
       ...new Set(
         departments
-          .filter((department) => department.facultyName === selectedFaculty && (department.collegeName || "") === selectedCollege)
+          .filter(
+            (department) =>
+              department.facultyName === selectedFaculty &&
+              (department.collegeName || "") === selectedCollege,
+          )
           .map((department) => department.majorName),
       ),
     ];
@@ -127,7 +131,13 @@ export default function UserPage() {
       return;
     }
 
-    if (![completed, max, graduation].every(Number.isFinite) || completed < 0 || max <= 0 || max > 50 || graduation <= 0) {
+    if (
+      ![completed, max, graduation].every(Number.isFinite) ||
+      completed < 0 ||
+      max <= 0 ||
+      max > 50 ||
+      graduation <= 0
+    ) {
       toast.error("학점 정보를 올바르게 입력해주세요.");
       return;
     }
@@ -149,9 +159,12 @@ export default function UserPage() {
       toast.error("비밀번호 확인이 일치하지 않습니다.");
       return;
     }
-    const department = departments.find(d => d.majorName === selectedMajor &&
-      (d.collegeName || "") === selectedCollege &&
-      (d.facultyName || "") === selectedFaculty);
+    const department = departments.find(
+      (d) =>
+        d.majorName === selectedMajor &&
+        (d.collegeName || "") === selectedCollege &&
+        (d.facultyName || "") === selectedFaculty,
+    );
     if (!department) {
       toast.error("소속 학과를 다시 선택해주세요.");
       return;
@@ -171,10 +184,16 @@ export default function UserPage() {
           maxCredits: max,
         }),
       });
-      toast.success("회원가입이 완료되었습니다. 학번과 비밀번호로 로그인해주세요.");
+      toast.success(
+        "회원가입이 완료되었습니다. 학번과 비밀번호로 로그인해주세요.",
+      );
       navigate("/login", { replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "회원가입에 실패했습니다. 다시 시도해주세요.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "회원가입에 실패했습니다. 다시 시도해주세요.",
+      );
     } finally {
       setBusy(false);
     }
@@ -191,8 +210,13 @@ export default function UserPage() {
           </p>
         </div>
 
-        <form onSubmit={(event) => { event.preventDefault(); void handleUserSave(); }} className="rounded-xl border border-[#dddfe6] bg-white">
-          {/* 제목 */}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleUserSave();
+          }}
+          className="rounded-xl border border-[#dddfe6] bg-white"
+        >
           <div className="border-b border-[#ececf0] px-5 py-4">
             <h2 className="text-sm font-bold text-[#5d6070]">회원가입</h2>
 
@@ -202,150 +226,188 @@ export default function UserPage() {
           </div>
 
           <fieldset disabled={busy} className="min-w-0 border-0 p-0">
-          {/* 입력 영역 */}
-          <div className="grid grid-cols-1 gap-4 px-5 py-5 min-[701px]:grid-cols-2">
-            {/* 이름 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                이름
-              </label>
+            <div className="grid grid-cols-1 gap-4 px-5 py-5 min-[701px]:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  이름
+                </label>
 
-              <input
-                type="text"
-                placeholder="이름을 입력하세요"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
-              />
-            </div>
+                <input
+                  type="text"
+                  placeholder="이름을 입력하세요"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
+                />
+              </div>
 
-            {/* 학년 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                학년
-              </label>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  학년
+                </label>
 
-              <select
-                value={selectedGrade}
-                onChange={(e) => setSelectedGrade(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
-              >
-                <option value="">학년 선택</option>
-                <option value="1">1학년</option>
-                <option value="2">2학년</option>
-                <option value="3">3학년</option>
-                <option value="4">4학년</option>
-              </select>
-            </div>
+                <select
+                  value={selectedGrade}
+                  onChange={(e) => setSelectedGrade(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
+                >
+                  <option value="">학년 선택</option>
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3">3학년</option>
+                  <option value="4">4학년</option>
+                </select>
+              </div>
 
-            {/* 학번 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                학번
-              </label>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  학번
+                </label>
 
-              <input
-                type="text"
-                placeholder="학번을 입력하세요"
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
-              />
-            </div>
+                <input
+                  type="text"
+                  placeholder="학번을 입력하세요"
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
+                />
+              </div>
 
-            <div>
-              <label htmlFor="signup-password" className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">비밀번호</label>
-              <input id="signup-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8~128자 비밀번호" className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none focus:border-[#a99aed]" />
-            </div>
-            <div>
-              <label htmlFor="signup-passwordConfirm" className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">비밀번호 확인</label>
-              <input id="signup-passwordConfirm" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} placeholder="비밀번호를 다시 입력하세요" className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none focus:border-[#a99aed]" />
-            </div>
-            {/* 소속 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                소속
-              </label>
+              <div>
+                <label
+                  htmlFor="signup-password"
+                  className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]"
+                >
+                  비밀번호
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="8~128자 비밀번호"
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none focus:border-[#a99aed]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="signup-passwordConfirm"
+                  className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]"
+                >
+                  비밀번호 확인
+                </label>
+                <input
+                  id="signup-passwordConfirm"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={passwordConfirm}
+                  onChange={(e) => setPasswordConfirm(e.target.value)}
+                  placeholder="비밀번호를 다시 입력하세요"
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none focus:border-[#a99aed]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  소속
+                </label>
 
-              <div className="flex gap-2">
-                {/* 단과대 */}
-                {colleges.length > 0 && (
-                  <select
-                    value={selectedCollege}
-                    onChange={(e) => handleCollegeChange(e.target.value)}
-                    className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
-                  >
-                    <option value="">단과대 선택</option>
+                <div className="flex gap-2">
+                  {colleges.length > 0 && (
+                    <select
+                      value={selectedCollege}
+                      onChange={(e) => handleCollegeChange(e.target.value)}
+                      className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
+                    >
+                      <option value="">단과대 선택</option>
 
-                    {colleges.map((college) => (
-                      <option key={college} value={college}>
-                        {college}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                {/* 학부 */}
-                {selectedCollege && hasCollegeFaculty && (
-                  <select
-                    value={selectedFaculty}
-                    onChange={(e) => handleFacultyChange(e.target.value)}
-                    disabled={!selectedCollege}
-                    className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed] disabled:bg-[#fafafd] disabled:text-[#a0a3b0]"
-                  >
-                    <option value="">학부 선택</option>
-
-                    {faculties.map((faculty) => (
-                      <option key={faculty} value={faculty}>
-                        {faculty}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                {/* 학과 */}
-                {selectedCollege && (
-                  <select
-                    value={selectedMajor}
-                    onChange={(e) => setSelectedMajor(e.target.value)}
-                    disabled={hasCollegeFaculty ? !selectedFaculty : false}
-                    className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed] disabled:bg-[#fafafd] disabled:text-[#a0a3b0]"
-                  >
-                    <option value="">학과 선택</option>
-
-                    {(hasCollegeFaculty ? facultyMajors : collegeMajors).map(
-                      (major) => (
-                        <option key={major} value={major}>
-                          {major}
+                      {colleges.map((college) => (
+                        <option key={college} value={college}>
+                          {college}
                         </option>
-                      ),
+                      ))}
+                    </select>
+                  )}
+
+                  {selectedCollege && hasCollegeFaculty && (
+                    <select
+                      value={selectedFaculty}
+                      onChange={(e) => handleFacultyChange(e.target.value)}
+                      disabled={!selectedCollege}
+                      className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed] disabled:bg-[#fafafd] disabled:text-[#a0a3b0]"
+                    >
+                      <option value="">학부 선택</option>
+
+                      {faculties.map((faculty) => (
+                        <option key={faculty} value={faculty}>
+                          {faculty}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {selectedCollege && (
+                    <select
+                      value={selectedMajor}
+                      onChange={(e) => setSelectedMajor(e.target.value)}
+                      disabled={hasCollegeFaculty ? !selectedFaculty : false}
+                      className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed] disabled:bg-[#fafafd] disabled:text-[#a0a3b0]"
+                    >
+                      <option value="">학과 선택</option>
+
+                      {(hasCollegeFaculty ? facultyMajors : collegeMajors).map(
+                        (major) => (
+                          <option key={major} value={major}>
+                            {major}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  )}
+
+                  {!selectedCollege && hasIndependentFaculty && (
+                    <select
+                      value={selectedFaculty}
+                      onChange={(e) => {
+                        handleFacultyChange(e.target.value);
+                      }}
+                      className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
+                    >
+                      <option value="">학부 선택</option>
+
+                      {independentFaculties.map((faculty) => (
+                        <option key={faculty} value={faculty}>
+                          {faculty}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {!selectedCollege &&
+                    !selectedFaculty &&
+                    independentMajors.length > 0 && (
+                      <select
+                        value={selectedMajor}
+                        onChange={(e) => setSelectedMajor(e.target.value)}
+                        className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
+                      >
+                        <option value="">학과 선택</option>
+
+                        {independentMajors.map((major) => (
+                          <option key={major} value={major}>
+                            {major}
+                          </option>
+                        ))}
+                      </select>
                     )}
-                  </select>
-                )}
 
-                {/* 단과대가 없는 학부 */}
-                {!selectedCollege && hasIndependentFaculty && (
-                  <select
-                    value={selectedFaculty}
-                    onChange={(e) => {
-                      handleFacultyChange(e.target.value);
-                    }}
-                    className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
-                  >
-                    <option value="">학부 선택</option>
-
-                    {independentFaculties.map((faculty) => (
-                      <option key={faculty} value={faculty}>
-                        {faculty}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                {/* 단과대/학부가 없는 학과 */}
-                {!selectedCollege &&
-                  !selectedFaculty &&
-                  independentMajors.length > 0 && (
+                  {!selectedCollege && selectedFaculty && (
                     <select
                       value={selectedMajor}
                       onChange={(e) => setSelectedMajor(e.target.value)}
@@ -353,86 +415,69 @@ export default function UserPage() {
                     >
                       <option value="">학과 선택</option>
 
-                      {independentMajors.map((major) => (
+                      {facultyMajors.map((major) => (
                         <option key={major} value={major}>
                           {major}
                         </option>
                       ))}
                     </select>
                   )}
+                </div>
+              </div>
 
-                {/* 단과대가 없는 학부의 학과 */}
-                {!selectedCollege && selectedFaculty && (
-                  <select
-                    value={selectedMajor}
-                    onChange={(e) => setSelectedMajor(e.target.value)}
-                    className="min-w-0 flex-1 rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none transition focus:border-[#a99aed]"
-                  >
-                    <option value="">학과 선택</option>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  이수 학점
+                </label>
 
-                    {facultyMajors.map((major) => (
-                      <option key={major} value={major}>
-                        {major}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="예: 72"
+                  value={completedCredits}
+                  onChange={(e) => setCompletedCredits(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  학기당 최대 신청 학점
+                </label>
+
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="예: 18"
+                  value={maxCredits}
+                  onChange={(e) => setMaxCredits(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
+                />
+              </div>
+
+              <div className="min-[701px]:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
+                  졸업 필요 학점
+                </label>
+
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="예: 130"
+                  value={graduationCredits}
+                  onChange={(e) => setGraduationCredits(e.target.value)}
+                  className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
+                />
               </div>
             </div>
-
-            {/* 이수 학점 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                이수 학점
-              </label>
-
-              <input
-                type="number"
-                min="0"
-                placeholder="예: 72"
-                value={completedCredits}
-                onChange={(e) => setCompletedCredits(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
-              />
-            </div>
-
-            {/* 최대 신청 학점 */}
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                학기당 최대 신청 학점
-              </label>
-
-              <input
-                type="number"
-                min="1"
-                placeholder="예: 18"
-                value={maxCredits}
-                onChange={(e) => setMaxCredits(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
-              />
-            </div>
-
-            {/* 졸업 필요 학점 */}
-            <div className="min-[701px]:col-span-2">
-              <label className="mb-1.5 block text-[11px] font-semibold text-[#5d6070]">
-                졸업 필요 학점
-              </label>
-
-              <input
-                type="number"
-                min="1"
-                placeholder="예: 130"
-                value={graduationCredits}
-                onChange={(e) => setGraduationCredits(e.target.value)}
-                className="w-full rounded-md border border-[#dddfe6] bg-white px-3 py-2 text-[10px] text-[#5d6070] outline-none placeholder:text-[#a0a3b0] focus:border-[#a99aed]"
-              />
-            </div>
-          </div>
-
           </fieldset>
-          {/* 저장 */}
           <div className="flex items-center justify-between border-t border-[#ececf0] px-5 py-4">
-            <Link to="/login" className="text-xs text-[#7658e9] hover:underline">로그인으로 돌아가기</Link>
+            <Link
+              to="/login"
+              className="text-xs text-[#7658e9] hover:underline"
+            >
+              로그인으로 돌아가기
+            </Link>
             <button
               type="submit"
               disabled={busy}

@@ -60,7 +60,6 @@ begin
 
   if exists(select 1 from jsonb_array_elements_text(c->'excludedDepartmentIds') x where not exists(select 1 from departments where id=x::bigint)) then raise exception 'Unknown excluded department'; end if;
 
-  -- 신청자가 있는 강좌의 학사 정보는 동결합니다. 정원/표시명 수정은 가능합니다.
 
   if exists(select 1 from enrollments e join open_courses o on o.id=e."openCourseId" where e.status='enrolled' and o."courseCode"=c->>'courseCode') and
 
@@ -134,9 +133,7 @@ declare student students%rowtype; course open_courses%rowtype; cid bigint;
 
 begin
 
- -- 과목 관리 RPC와 같은 잠금: 정원 수정/신청/취소가 서로 엇갈리지 않습니다.
 
- -- 시연 규모에 맞춰 전체 신청을 직렬 처리합니다. 대규모 운영용 대기열은 별도 범위입니다.
 
  perform pg_advisory_xact_lock(20261014);
 
@@ -164,7 +161,6 @@ begin
 
  for cid in select distinct x from unnest(p_course_ids) x order by x loop
 
-  -- 동일 요청 재전송은 추가 집계하지 않습니다.
 
   if exists(select 1 from enrollments where "studentOwner"=p_owner and "openCourseId"=cid and status='enrolled') then continue; end if;
 

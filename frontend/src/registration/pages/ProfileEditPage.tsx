@@ -2,18 +2,10 @@ import { ArrowLeft, GraduationCap, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useUserStore } from "../store/userStore";
 
-function InfoItem({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number;
-}) {
+function InfoItem({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-xl border border-[#ececf2] bg-[#fafafd] px-4 py-3.5">
-      <p className="text-[11px] font-semibold text-[#9294a2]">
-        {label}
-      </p>
+      <p className="text-[11px] font-semibold text-[#9294a2]">{label}</p>
       <p className="mt-1.5 break-words text-sm font-bold text-[#292a3b]">
         {value || "-"}
       </p>
@@ -172,8 +164,8 @@ export default function ProfileEditPage() {
           </div>
 
           <p className="mt-5 rounded-xl bg-[#f7f6ff] p-3 text-[11px] leading-5 text-[#756aab]">
-            이 페이지에서는 개인정보와 학점 정보를 조회할 수 있습니다.
-            정보 변경이 필요한 경우 학교의 공식 학사 시스템을 이용해 주세요.
+            이 페이지에서는 개인정보와 학점 정보를 조회할 수 있습니다. 정보
+            변경이 필요한 경우 학교의 공식 학사 시스템을 이용해 주세요.
           </p>
 
           <button

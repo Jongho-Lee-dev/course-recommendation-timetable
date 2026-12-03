@@ -188,7 +188,6 @@ export const createCourseFilters = (
       };
     });
 
-  // Merge course paths into the configured tree, including custom roots and arbitrary depths.
   courses.forEach((course) => {
     const path = getClassificationPath(course);
     if (!path[0]) return;
