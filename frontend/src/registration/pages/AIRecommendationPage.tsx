@@ -153,7 +153,10 @@ export default function AIRecommendationPage({
   ];
   const courses = demoMode ? sampleCourses : catalogCourses;
   const eligibleCourses = courses.filter(
-    (course) => !getSelectionError(course, [], user),
+    (course) =>
+      (course.category !== "전공" ||
+        (user?.departmentId != null && course.departmentId === user.departmentId)) &&
+      !getSelectionError(course, [], user),
   );
   const selected = useCourseStore((s) => s.selected);
   const setSelected = useCourseStore((s) => s.setSelected);

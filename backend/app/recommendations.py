@@ -25,6 +25,7 @@ class CourseInput(BaseModel):
     courseCode: str = Field(max_length=40)
     title: str = Field(min_length=1, max_length=200)
     category: str = Field(default="", max_length=80)
+    departmentId: int | None = Field(default=None, gt=0)
     credit: float = Field(gt=0, le=30)
     isOnline: bool = False
     schedules: list[ScheduleInput] = Field(default_factory=list, max_length=30)
@@ -115,6 +116,11 @@ async def _generate(body: RecommendationRequest):
         course
         for course in body.courses
         if (not prefs.majorOnly or course.category == "전공")
+        and (
+            course.category != "전공"
+            or (body.studentDepartmentId is not None
+                and course.departmentId == body.studentDepartmentId)
+        )
         and (prefs.online or not course.isOnline)
         and (
             body.studentDepartmentId is None
