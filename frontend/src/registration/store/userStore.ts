@@ -40,6 +40,7 @@ export const useUserStore = create<UserStore>()(
       merge: (persisted, current) => {
         const candidate = (persisted as { user?: User } | null)?.user;
         const valid =
+          sessionStorage.getItem("student-token") &&
           candidate &&
           typeof candidate.name === "string" &&
           candidate.name.trim() &&

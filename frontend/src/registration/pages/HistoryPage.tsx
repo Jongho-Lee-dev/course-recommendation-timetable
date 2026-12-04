@@ -18,7 +18,7 @@ export default function HistoryPage() {
   useEffect(() => {
     void load();
   }, [load]);
-  const { canEnroll, closedMessage } = useRegistrationStatus();
+  const { closedMessage } = useRegistrationStatus();
   const [keyword, setKeyword] = useState("");
   const [tab, setTab] = useState("전체");
   const pending = selected.filter(
@@ -73,17 +73,13 @@ export default function HistoryPage() {
             <div className="flex gap-2">
               <button
                 onClick={addAll}
-                disabled={
-                  busy || loading || !loaded || !pending.length || !canEnroll
-                }
+                disabled={busy || !pending.length}
                 className="rounded-lg bg-[#7658e9] px-3 py-2 text-[9px] font-bold text-white disabled:opacity-40"
               >
                 {busy ? "처리 중…" : "현재 시간표 수강신청"}
               </button>
               <button
-                disabled={
-                  busy || loading || !loaded || !history.length || !canEnroll
-                }
+                disabled={busy || !history.length}
                 aria-label="전체 수강신청 취소"
                 onClick={() => {
                   if (
@@ -186,7 +182,7 @@ export default function HistoryPage() {
                         .join(" / ")}
                 </span>
                 <button
-                  disabled={busy || loading || !canEnroll}
+                  disabled={busy}
                   aria-label={`${course.title} 수강신청 취소`}
                   onClick={() => {
                     if (

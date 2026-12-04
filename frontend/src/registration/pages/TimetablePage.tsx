@@ -94,8 +94,8 @@ export default function TimetablePage() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <div className="text-[8px] text-[#9699a7]">
               {savedAt
-                ? `마지막 저장 ${new Date(savedAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
-                : "아직 저장하지 않았습니다."}
+                ? `이 브라우저에 저장한 시간표 · ${new Date(savedAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
+                : "이 브라우저에 저장한 시간표가 없습니다."}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button

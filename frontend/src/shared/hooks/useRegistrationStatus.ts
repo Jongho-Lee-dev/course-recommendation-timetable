@@ -41,7 +41,6 @@ export function useRegistrationStatus() {
     loaded,
     error,
     ...summary,
-    canEnroll: loaded && summary.status === "open",
     closedMessage:
       error ?? (loaded ? registrationClosedMessage(summary.status, preview) : ""),
   };
