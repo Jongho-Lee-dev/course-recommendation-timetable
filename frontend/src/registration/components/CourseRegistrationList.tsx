@@ -14,7 +14,7 @@ export default function CourseRegistrationList({
 }: CourseRegistrationListProps) {
   const { enrolled, busy, loading, error, change, load } =
     useEnrollmentStore();
-  const { closedMessage } = useRegistrationStatus();
+  const { canEnroll, closedMessage } = useRegistrationStatus();
   const pending = selected.filter(
     (course) => !enrolled.some((item) => item.id === course.id),
   );
@@ -54,7 +54,7 @@ export default function CourseRegistrationList({
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-[#ececf0] px-5 py-3 text-xs">
         <button
-          disabled={busy || !pending.length}
+          disabled={busy || !pending.length || !canEnroll}
           className="rounded-lg bg-[#7658e9] px-4 py-2 font-bold text-white disabled:opacity-40"
           onClick={() =>
             void change(

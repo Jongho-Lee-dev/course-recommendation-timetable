@@ -41,7 +41,11 @@ export function useRegistrationStatus() {
     loaded,
     error,
     ...summary,
+    canEnroll: loaded && !error && summary.status === "open",
     closedMessage:
-      error ?? (loaded ? registrationClosedMessage(summary.status, preview) : ""),
+      error ??
+      (loaded
+        ? registrationClosedMessage(summary.status, preview)
+        : "수강신청 기간을 확인하는 중입니다."),
   };
 }
