@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import {
   getRegistrationSummary,
+  REGISTRATION_REFRESH_MS,
   registrationClosedMessage,
   useRegistrationStore,
 } from "../store/registrationStore";
-
-const REFRESH_MS = 30_000;
 
 export function useRegistrationStatus() {
   const preview = useRegistrationStore((state) => state.preview);
@@ -20,8 +19,15 @@ export function useRegistrationStatus() {
   useEffect(() => {
     const load = useRegistrationStore.getState().load;
     void load();
-    const timer = window.setInterval(() => void load(), REFRESH_MS);
-    return () => window.clearInterval(timer);
+    const refresh = () => {
+      if (!document.hidden) void load(true);
+    };
+    const timer = window.setInterval(refresh, REGISTRATION_REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -36,8 +42,7 @@ export function useRegistrationStatus() {
     error,
     ...summary,
     canEnroll: loaded && summary.status === "open",
-    closedMessage: loaded
-      ? registrationClosedMessage(summary.status, preview)
-      : "",
+    closedMessage:
+      error ?? (loaded ? registrationClosedMessage(summary.status, preview) : ""),
   };
 }

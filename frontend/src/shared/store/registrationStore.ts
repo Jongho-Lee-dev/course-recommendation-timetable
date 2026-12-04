@@ -26,14 +26,18 @@ type RegistrationStore = {
 
 let inflight: Promise<void> | null = null;
 let lastLoadedAt = 0;
+let revision = 0;
+
+export const REGISTRATION_REFRESH_MS = 5_000;
 
 export const useRegistrationStore = create<RegistrationStore>()((set) => {
   const apply = (result: PeriodResponse) => {
-    lastLoadedAt = Date.now();
+    const receivedAt = Date.now();
+    lastLoadedAt = receivedAt;
     set({
       preview: result.period,
-      offset: result.serverTime - Date.now(),
-      updatedAt: Date.now(),
+      offset: result.serverTime - receivedAt,
+      updatedAt: receivedAt,
       loaded: true,
       error: null,
     });
@@ -46,37 +50,44 @@ export const useRegistrationStore = create<RegistrationStore>()((set) => {
     error: null,
     load: (force = false) => {
       if (inflight) return inflight;
-      if (!force && Date.now() - lastLoadedAt < 10_000)
+      if (!force && Date.now() - lastLoadedAt < REGISTRATION_REFRESH_MS)
         return Promise.resolve();
-      inflight = api<PeriodResponse>("/registration-period")
-        .then(apply)
-        .catch((error) =>
+      const requestRevision = revision;
+      inflight = api<PeriodResponse>("/registration-period", {
+        cache: "no-store",
+      })
+        .then((result) => {
+          if (requestRevision === revision) apply(result);
+        })
+        .catch((error) => {
+          if (requestRevision !== revision) return;
           set({
             error:
               error instanceof Error
                 ? error.message
                 : "수강신청 기간을 불러오지 못했습니다.",
-          }),
-        )
+          });
+        })
         .finally(() => {
           inflight = null;
         });
       return inflight;
     },
     save: async (startsAt, endsAt) => {
-      apply(
-        await api<PeriodResponse>("/admin/registration-period", {
-          method: "PUT",
-          body: JSON.stringify({ startsAt, endsAt }),
-        }),
-      );
+      const result = await api<PeriodResponse>("/admin/registration-period", {
+        method: "PUT",
+        body: JSON.stringify({ startsAt, endsAt }),
+      });
+      revision++;
+      apply(result);
     },
     stop: async () => {
-      apply(
-        await api<PeriodResponse>("/admin/registration-period/stop", {
-          method: "POST",
-        }),
+      const result = await api<PeriodResponse>(
+        "/admin/registration-period/stop",
+        { method: "POST" },
       );
+      revision++;
+      apply(result);
     },
   };
 });
